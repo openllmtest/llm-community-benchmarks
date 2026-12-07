@@ -76,6 +76,111 @@
             "flash_attn": 1
           }
         }
+      },
+      "qwen4-35b-a3b": {
+        "model_repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "presets": {
+          "low-end": "Prompt_35_000_tkn.txt",
+          "med-end": "Prompt_75_000_tkn.txt",
+          "high-end": "Prompt_120_000_tkn.txt",
+          "time-traveler": "Prompt_120_000_tkn.txt"
+        },
+        "preset_tokens": {
+          "low-end": 35000,
+          "med-end": 75000,
+          "high-end": 120000,
+          "time-traveler": 120000
+        },
+        "recipes": {
+          "low-end": {
+            "file": "Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
+            "quantization": "UD-Q2_K_XL",
+            "repo_id": "unsloth/Qwen4-35B-A3B-GGUF",
+            "n_gpu_layers": 999,
+            "context_length": 64000,
+            "kv_cache_quant": "q4_0",
+            "mtp_enabled": false,
+            "flash_attn": 1,
+            "expert_used_count": 8,
+            "n_cpu_moe": 8,
+            "engram_placement": "cpu",
+            "load_mode": "mmap",
+            "lazy_mode": "on",
+            "fit_enabled": false,
+            "prompt_tokens": 35000,
+            "shards": [
+              "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
+              "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00002-of-00002.gguf"
+            ],
+            "moe_cache_mib": 0
+          },
+          "med-end": {
+            "file": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+            "quantization": "UD-Q4_K_M",
+            "repo_id": "unsloth/Qwen4-35B-A3B-GGUF",
+            "n_gpu_layers": 999,
+            "context_length": 128000,
+            "kv_cache_quant": "q4_0",
+            "mtp_enabled": false,
+            "flash_attn": 1,
+            "expert_used_count": 8,
+            "n_cpu_moe": 6,
+            "engram_placement": "cpu",
+            "load_mode": "mmap",
+            "lazy_mode": "on",
+            "fit_enabled": false,
+            "prompt_tokens": 75000,
+            "shards": [
+              "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+              "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
+            ],
+            "moe_cache_mib": 0
+          },
+          "high-end": {
+            "file": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+            "quantization": "UD-Q4_K_M",
+            "repo_id": "unsloth/Qwen4-35B-A3B-GGUF",
+            "n_gpu_layers": 999,
+            "context_length": 240000,
+            "kv_cache_quant": "q8_0",
+            "mtp_enabled": false,
+            "flash_attn": 1,
+            "expert_used_count": 8,
+            "n_cpu_moe": 0,
+            "engram_placement": "cpu",
+            "load_mode": "mmap",
+            "lazy_mode": "on",
+            "fit_enabled": false,
+            "prompt_tokens": 120000,
+            "shards": [
+              "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+              "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
+            ],
+            "moe_cache_mib": 0
+          },
+          "time-traveler": {
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+            "quantization": "Q8_0",
+            "repo_id": "unsloth/Qwen4-35B-A3B-GGUF",
+            "n_gpu_layers": 999,
+            "context_length": 262144,
+            "kv_cache_quant": "f16",
+            "mtp_enabled": false,
+            "flash_attn": 1,
+            "expert_used_count": 8,
+            "n_cpu_moe": 0,
+            "engram_placement": "cpu",
+            "load_mode": "mmap",
+            "lazy_mode": "on",
+            "fit_enabled": false,
+            "prompt_tokens": 120000,
+            "shards": [
+              "Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+              "Q8_0/Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf"
+            ],
+            "moe_cache_mib": 0
+          }
+        }
       }
     },
     "top_contributors": {

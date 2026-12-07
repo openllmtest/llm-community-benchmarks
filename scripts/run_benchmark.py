@@ -368,8 +368,8 @@ def hf_size_mb(url):
 def download_model(url, dest):
     """Stream the GGUF into dest (.part while in flight); resume-safe."""
     part = dest + ".part"
-    have = os.path.getsize(part) if os.path.isfile(part) else 0
     for attempt in range(1, 4):
+        have = os.path.getsize(part) if os.path.isfile(part) else 0
         headers = {"User-Agent": "llm-community-benchmarks"}
         if have > 0:
             headers["Range"] = "bytes=%d-" % have
@@ -377,6 +377,8 @@ def download_model(url, dest):
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as resp:
                 resumed = resp.status == 206 and have > 0
                 total = int(resp.headers.get("Content-Length", 0)) + (have if resumed else 0)
+                if not resumed:
+                    have = 0
                 t0 = time.time()
                 with open(part, "ab" if resumed else "wb") as fh:
                     while True:
@@ -390,6 +392,8 @@ def download_model(url, dest):
                             sys.stdout.write("\r  model %8d/%d MB (%3d%%)"
                                              % (have >> 20, total >> 20, min(99, have * 100 // max(total, 1))))
                             sys.stdout.flush()
+            if total and have != total:
+                raise OSError("incomplete download (%d of %d bytes)" % (have, total))
             print("\r  model downloaded: %d MB%s" % (have >> 20, " (resumed)" if resumed else "") + " " * 30)
             os.replace(part, dest)
             return True
@@ -406,30 +410,43 @@ def download_model(url, dest):
             time.sleep(5 * attempt)
 
 
-def resolve_model(recipe_file, repo_id, user_path):
-    """Returns the model file path; exits cleanly when it cannot be provided."""
+def resolve_model(recipe_file, repo_id, user_path, shards=None):
+    """Resolve the first GGUF, ensuring every pinned shard is present beside it."""
+    files = shards or [recipe_file]
     if user_path:
+        user_path = os.path.abspath(user_path)
         if not os.path.isfile(user_path):
             sys.exit("error: --model file not found: %s" % user_path)
         if os.path.basename(user_path) != recipe_file:
+            if shards:
+                sys.exit("error: --model must point to the pinned first shard: %s" % recipe_file)
             print("  warning: file name differs from the pinned '%s' - this row will be UNRANKED." % recipe_file)
+        if shards:
+            missing = [os.path.basename(f) for f in files
+                       if not os.path.isfile(os.path.join(os.path.dirname(user_path), os.path.basename(f)))]
+            if missing:
+                sys.exit("error: missing GGUF shard(s) next to --model: %s" % ", ".join(missing))
         return user_path
-    dest = os.path.join(MODELS_DIR, recipe_file)
-    if os.path.isfile(dest):
+    paths = [(f, os.path.normpath(os.path.join(MODELS_DIR, f))) for f in files]
+    dest = paths[0][1]
+    missing = [(f, path) for f, path in paths if not os.path.isfile(path)]
+    if not missing:
         return dest
-    size_mb = hf_size_mb(hf_url(repo_id, recipe_file))
-    print("  model file missing: %s (from %s%s)" % (recipe_file, repo_id,
-                                                     ", ~%d MB" % size_mb if size_mb else ""))
-    if not ask_yn("Download it now into tools/models/?"):
+    for f, _ in missing:
+        size_mb = hf_size_mb(hf_url(repo_id, f))
+        print("  model file missing: %s (from %s%s)" % (f, repo_id,
+                                                         ", ~%d MB" % size_mb if size_mb else ""))
+    if not ask_yn("Download missing model files now into tools/models/?"):
         sys.exit("aborted - no files written. Re-run with the file present in tools/models/ "
                  "(or pass --model PATH).")
-    os.makedirs(MODELS_DIR, exist_ok=True)
-    try:
-        download_model(hf_url(repo_id, recipe_file), dest)
-    except (RuntimeError, OSError) as exc:
-        sys.exit("error: %s" % exc)
-    if not os.path.isfile(dest):
-        sys.exit("error: model file was not downloaded - re-run to resume, or pass --model PATH.")
+    for f, path in missing:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        try:
+            ok = download_model(hf_url(repo_id, f), path)
+        except (RuntimeError, OSError) as exc:
+            sys.exit("error: %s" % exc)
+        if not ok or not os.path.isfile(path):
+            sys.exit("error: model file was not downloaded: %s - re-run to resume, or pass --model PATH." % f)
     return dest
 
 
@@ -462,9 +479,16 @@ class ServerProc:
             self.lines.append(line)
             if "listening" in line.lower():
                 self._cancel.set()
+                # The server continues logging during long prefills. Keep draining
+                # its pipe or it can block once the OS pipe buffer fills.
+                threading.Thread(target=self._drain, daemon=True).start()
                 return True
         self._cancel.set()
         return False
+
+    def _drain(self):
+        for _ in self.stream:
+            pass
 
     def stop(self):
         self._cancel.set()
@@ -482,11 +506,28 @@ def build_server_cmd(server_bin, model_path, recipe, port):
     args = [server_bin, "-m", model_path,
             "-c", str(recipe["context_length"]),
             "-ngl", str(recipe["n_gpu_layers"]),
-            "-fa", "1",
+            "-fa", str(recipe.get("flash_attn", 1)),
             "--cache-type-k", str(recipe["kv_cache_quant"]),
             "--cache-type-v", str(recipe["kv_cache_quant"])]
     if recipe.get("mtp_enabled"):
         args += ["--spec-type", "draft-mtp", "--spec-draft-n-max", str(recipe["spec_draft_n_max"])]
+    elif "expert_used_count" in recipe:
+        # Qwen4 baseline deliberately does not use speculative decoding.
+        args += ["--spec-type", "none"]
+    if "expert_used_count" in recipe:
+        args += ["--override-kv", "qwen4exp.expert_used_count=int:%d" % recipe["expert_used_count"]]
+    if "n_cpu_moe" in recipe:
+        args += ["--n-cpu-moe", str(recipe["n_cpu_moe"])]
+    if "moe_cache_mib" in recipe:
+        args += ["--moe-cache-mib", str(recipe["moe_cache_mib"])]
+    if recipe.get("engram_placement") == "cpu":
+        args += ["--override-tensor", r"^per_layer_token_embd\.weight$=CPU"]
+    if "load_mode" in recipe:
+        args += ["--load-mode", recipe["load_mode"]]
+    if "lazy_mode" in recipe:
+        args += ["--lazy-mode", recipe["lazy_mode"]]
+    if "fit_enabled" in recipe:
+        args += ["--fit", "on" if recipe["fit_enabled"] else "off"]
     # prompt caching stays off so every timed run does a true full prefill (PROTOCOL.md)
     args += ["--no-cache-prompt"]
     args += ["--parallel", "1", "--host", "127.0.0.1", "--port", str(port)]
@@ -606,11 +647,12 @@ def _run(args):
     print("  model group : %s" % model)
 
     step("[1/5] VRAM tier")
-    if len(tiers) == 1:
-        tier_name = tiers[0]["name"]
-        print("  (only tier configured: %s - %s)" % (tier_name, band_label(tiers[0], tiers)))
+    available_tiers = [t for t in tiers if t["name"] in recipes]
+    if len(available_tiers) == 1:
+        tier_name = available_tiers[0]["name"]
+        print("  (only tier configured for this model: %s - %s)" % (tier_name, band_label(available_tiers[0], tiers)))
     else:
-        tier_name = ask_choice("Tier:", [(t["name"], "%s (%s)" % (t["name"], band_label(t, tiers))) for t in tiers])
+        tier_name = ask_choice("Tier:", [(t["name"], "%s (%s)" % (t["name"], band_label(t, tiers))) for t in available_tiers])
 
     step("[2/5] hardware (the technical minimum that decides your tier - both editable)")
     hardware, cuda_dev = collect_hardware()
@@ -647,7 +689,7 @@ def _run(args):
     ver_line = server_version(server_bin) or ""
     print("  llama-server : %s%s" % (server_bin, (" (%s)" % ver_line) if ver_line else ""))
 
-    model_path = resolve_model(recipe["file"], model_cfg.get("model_repo", ""), args.model)
+    model_path = resolve_model(recipe["file"], model_cfg.get("model_repo", ""), args.model, recipe.get("shards"))
     print("  model file   : %s" % model_path)
     print("  preset prompt: %s (%d chars)" % (preset_name, os.path.getsize(preset_path)))
     subfolder = results_subfolder(vram, tiers, tier_name, os.path.basename(model_path) == recipe["file"])
@@ -732,14 +774,16 @@ def _run(args):
         }
         variant = {
             "quantization": recipe["quantization"],
-            "file": recipe["file"],
+            "file": os.path.basename(model_path),
         }
         repo_id = model_cfg.get("model_repo")
         if repo_id:
             variant["repo_id"] = repo_id
+        if "shards" in recipe:
+            variant["shards"] = recipe["shards"]
         data["variant"] = variant
         data["hardware"] = hardware
-        data["settings"] = {k: v for k, v in recipe.items() if k not in ("file", "quantization")}
+        data["settings"] = {k: v for k, v in recipe.items() if k not in ("file", "quantization", "repo_id", "shards")}
         pt = (model_cfg.get("preset_tokens") or {}).get(tier_name)
         if isinstance(pt, (int, float)) and pt > 0:
             data["settings"]["prompt_tokens"] = pt
@@ -803,7 +847,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--port", type=int, default=8080, help="llama-server port (default 8080)")
     ap.add_argument("--model", default=None,
-                    help="path to an existing GGUF instead of auto-download into tools/models/")
+                    help="path to an existing exact GGUF (first shard of a split model) instead of auto-download into tools/models/")
     ap.add_argument("--attach", action="store_true",
                     help="reuse a server you already started on the port (you must match the pinned recipe yourself)")
     args = ap.parse_args(argv)

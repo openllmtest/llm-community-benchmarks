@@ -204,14 +204,12 @@ def check_tier_conformance(data, model, tiers, recipes):
     variant = data.get("variant") if isinstance(data.get("variant"), dict) else {}
     problems = []
     for key, want in rec.items():
-        if key == "file":
-            got = variant.get("file")
-        elif key == "quantization":
-            got = variant.get("quantization")
+        if key in ("file", "quantization", "repo_id", "shards"):
+            got = variant.get(key)
         else:
             got = settings.get(key)
         if got != want:
-            prefix = "variant." if key in ("file", "quantization") else "settings."
+            prefix = "variant." if key in ("file", "quantization", "repo_id", "shards") else "settings."
             problems.append("%s%s %r, pinned %r" % (prefix, key, got, want))
     if problems:
         shown = "; ".join(problems[:2]) + ("; +%d more" % (len(problems) - 2)
@@ -377,6 +375,9 @@ def validate_file(path, today=None):
             errors.append("%s: 'variant.quantization', when present, must be a non-empty string" % fid)
         elif "file" in variant and (not isinstance(variant["file"], str) or not variant["file"]):
             errors.append("%s: 'variant.file', when present, must be a non-empty string" % fid)
+        elif "shards" in variant and (not isinstance(variant["shards"], list) or not variant["shards"]
+                                      or not all(isinstance(s, str) and s for s in variant["shards"])):
+            errors.append("%s: 'variant.shards', when present, must be a non-empty array of GGUF paths" % fid)
 
     comment = data.get("comment")
     if comment is not None and (not isinstance(comment, str) or len(comment) > 200):
