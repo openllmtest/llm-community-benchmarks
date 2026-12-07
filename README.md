@@ -316,7 +316,7 @@ Every row above is a single verified run; the full generated copy with supersede
 - [Qwen4-35B-A3B](benchmarks/inference-speed/qwen4-35b-a3b/README.md): MoE, four Unsloth GGUF tier recipes: UD-Q2_K_XL (16 GB), UD-Q4_K_M (24 / 32 GB), Q8_0 (>32 GB), with 8 active routed experts and model-specific memory placement.
 - [Qwen3.8-27B](benchmarks/inference-speed/qwen3.8-27b/README.md): original four-tier MTP-enabled benchmark and existing results.
 
-Both use the same inference-speed protocol and prompt presets. Protocol v1.1 measures actual completion tokens; legacy v1.0 chunk-count measurements remain separately labeled. Select the model group in the runner.
+Both use the same inference-speed protocol and prompt presets. Protocol v1.1 measures actual completion tokens; legacy v1.0 chunk-count measurements remain in the historical result files and are excluded from the current leaderboard. Select the model group in the runner.
 
 ## Prerequisites
 

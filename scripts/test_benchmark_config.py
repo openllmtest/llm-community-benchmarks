@@ -109,7 +109,7 @@ class Qwen4RecipeTests(unittest.TestCase):
             self.assertIn("qwen4-35b-a3b / T%d" % tier, text)
         self.assertFalse(warnings)
 
-    def test_protocol_versions_do_not_mix_or_upsert_each_other(self):
+    def test_historical_protocol_values_are_not_rendered_on_the_current_leaderboard(self):
         old = self.make_result("high-end", 32)
         old.update(protocol_version="1.0", contributor="Tester",
                    date="2026-12-07", metrics={"token_generation_tps": 62.3, "ttft_s": 23.3})
@@ -120,12 +120,13 @@ class Qwen4RecipeTests(unittest.TestCase):
         lines, warnings = leaderboard.render_type("inference-speed", rows, self.cfg)
         text = "\n".join(lines)
         self.assertIn("T3 - high-end (32 GB) / v1.1", text)
-        self.assertIn("T3 - high-end (32 GB) / v1.0 (legacy chunk counts)", text)
-        current, legacy = text.split("T3 - high-end (32 GB) / v1.0 (legacy chunk counts)", 1)
-        self.assertIn("<td nowrap>140</td>", current)
-        self.assertNotIn("<td nowrap>62.3</td>", current)
-        self.assertIn("<td nowrap>62.3</td>", legacy)
-        self.assertIn("<th nowrap>chunks/s</th>", legacy)
+        self.assertNotIn("T3 - high-end (32 GB) / v1.0", text)
+        self.assertIn("<td nowrap>140</td>", text)
+        self.assertNotIn("<td nowrap>62.3</td>", text)
+        self.assertNotIn("<th nowrap>chunks/s</th>", text)
+        self.assertIn("1 historical result(s) are preserved", text)
+        self.assertTrue(rows[0]["_historical"])
+        self.assertFalse(rows[1]["_historical"])
         self.assertFalse(warnings)
 
     def test_current_protocol_requires_actual_token_count_method(self):

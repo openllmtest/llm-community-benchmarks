@@ -10,8 +10,10 @@ Rules implemented here (also documented in CONTRIBUTING.md):
     with a sub-table per model family
   * for tiered types each model gets one numbered table PER VRAM TIER (T1..Tn in
     config order): only rows that snap to a tier's pinned VRAM value AND reproduce
-    its pinned recipe exactly are ranked (by the type's primary metric); every other
-    row is still shown, in a separate "unranked" table with the exact same columns
+    its pinned recipe exactly are ranked (by the type's primary metric); current
+    runs with differing recipes are shown in a separate "unranked" table
+  * when a current protocol version is configured, historical result files are
+    retained for provenance and contributor points but excluded from speed tables
   * types without "tiers" fall back to one flat per-model table ranked by the
     type's primary metric, with the configured settings/metric columns
   * tables are upsert-style: within a tier only each contributor's latest run
@@ -352,34 +354,41 @@ def render_type(tname, live_entries, config_entry):
     tiers = [t for t in config_entry.get("tiers", []) if isinstance(t, dict) and t.get("name")]
     primary = config_entry.get("primary_metric", "")
     current_version = config_entry.get("protocol_version")
-    legacy_versions = config_entry.get("legacy_protocol_versions") or []
 
-    # tier conformance decides ranked vs unranked (tiered types only)
+    # Keep older results for provenance and contributor points, but never show
+    # their incompatible measurements on the current speed leaderboard.
+    active_entries = []
     for e in live_entries:
+        e["_historical"] = bool(current_version and e["data"].get("protocol_version") != current_version)
+        if e["_historical"]:
+            e["_band"], e["_reason"] = None, "historical protocol"
+            continue
         band, reason = (None, "") if not tiers else conformance(e["data"], e["_model"], config_entry)
         e["_band"], e["_reason"] = band, reason
+        active_entries.append(e)
+
+    historical_count = len(live_entries) - len(active_entries)
+    if historical_count:
+        lines.append("_%d historical result(s) are preserved in their original [result files](benchmarks/%s/) but excluded from the current leaderboard because the protocols are not comparable._" % (historical_count, tname))
+        lines.append("")
 
     configured_models = config_entry.get("models") or {}
-    if not live_entries and not configured_models:
+    if not active_entries and not configured_models:
         lines.append("_No results yet. Be the first to submit one!_")
         lines.append("")
         return lines, warnings
 
     groups = {}
-    for e in live_entries:
+    for e in active_entries:
         version = e["data"].get("protocol_version") if current_version else None
         groups.setdefault((e["_model"], version), []).append(e)
     for model in configured_models:
         groups.setdefault((model, current_version), [])
 
-    # Current protocol first, then historical cohorts. Never sort or upsert a
-    # result together with an incompatible measurement version.
-    for model, version in sorted(groups, key=lambda k: (k[1] != current_version, k[0], str(k[1]))):
+    for model, version in sorted(groups, key=lambda k: (k[0], str(k[1]))):
         entries = groups[(model, version)]
-        legacy = version in legacy_versions
-        label = " / v%s%s" % (version, " (legacy chunk counts)" if legacy else "") if version else ""
-        mdefs = [dict(m, header="chunks/s") if legacy and m["key"] == primary else m
-                 for m in metric_defs(config_entry)]
+        label = " / v%s" % version if version else ""
+        mdefs = metric_defs(config_entry)
         ranked = [e for e in entries if tiers and e["_band"]]
         unranked = [e for e in entries if not (tiers and e["_band"])]
 
@@ -391,8 +400,6 @@ def render_type(tname, live_entries, config_entry):
                 rows = upsert([e for e in ranked if e["_band"] == t["name"]],
                               lambda e: str(e["data"].get("contributor", "?")).lower())
                 rows = sorted(rows, key=lambda e: rank_key(e, primary))
-                if legacy and not rows:
-                    continue  # no empty historical tables
                 lines.append("### %s / T%d - %s (%s)%s" % (md_escape(model), ti + 1, md_escape(t["name"]), band_label(t, tiers), label))
                 lines.append("")
                 if not rows:
@@ -590,14 +597,15 @@ def render(config, root):
     if live:
         body.extend(render_top_contributors(live, config))
 
-    ranked = sum(1 for e in live if e.get("_band"))
+    historical = sum(1 for e in live if e.get("_historical"))
+    ranked = sum(1 for e in live if e.get("_band") and not e.get("_historical"))
     contributors = {str(e["data"].get("contributor", "?")).lower() for e in live}
     footer = [
         "---",
         "",
-        "_%d live result(s) (%d ranked, %d unranked), %d contributor(s). Generated automatically by "
+        "_%d live result(s) (%d current ranked, %d current unranked, %d historical), %d contributor(s). Generated automatically by "
         "`scripts/generate_leaderboard.py`. Do not edit this file directly._"
-        % (len(live), ranked, len(live) - ranked, len(contributors)),
+        % (len(live), ranked, len(live) - ranked - historical, historical, len(contributors)),
     ]
 
     text = "\n".join(header + body + footer) + "\n"
