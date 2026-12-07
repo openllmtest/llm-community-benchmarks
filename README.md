@@ -7,17 +7,41 @@ Community-collected benchmark results for **local** LLM inference. Everyone runs
 <!-- leaderboard:begin -->
 ### Inference speed
 
-Single-stream decode throughput on local hardware (llama-server + the model group's pinned probe). One pinned recipe per VRAM tier; rows are ranked within a tier, everything else is listed unranked. Protocol: benchmarks/inference-speed/PROTOCOL.md
+Single-stream decode throughput on local hardware (llama-server + the model group's pinned probe). Rows are ranked within the same model, VRAM tier and protocol version. Protocol v1.1 counts actual completion tokens; v1.0 counted streamed chunks and is historical only. Protocol: benchmarks/inference-speed/PROTOCOL.md
 
-#### qwen4-35b-a3b / T1 - low-end (16 GB)
-
-_No ranked results in this tier yet._
-
-#### qwen4-35b-a3b / T2 - med-end (24 GB)
+#### qwen3.8-27b / T1 - low-end (16 GB) / v1.1
 
 _No ranked results in this tier yet._
 
-#### qwen4-35b-a3b / T3 - high-end (32 GB)
+#### qwen3.8-27b / T2 - med-end (24 GB) / v1.1
+
+_No ranked results in this tier yet._
+
+#### qwen3.8-27b / T3 - high-end (32 GB) / v1.1
+
+_No ranked results in this tier yet._
+
+#### qwen3.8-27b / T4 - time-traveler (>32 GB) / v1.1
+
+_No ranked results in this tier yet._
+
+#### qwen4-35b-a3b / T1 - low-end (16 GB) / v1.1
+
+_No ranked results in this tier yet._
+
+#### qwen4-35b-a3b / T2 - med-end (24 GB) / v1.1
+
+_No ranked results in this tier yet._
+
+#### qwen4-35b-a3b / T3 - high-end (32 GB) / v1.1
+
+_No ranked results in this tier yet._
+
+#### qwen4-35b-a3b / T4 - time-traveler (>32 GB) / v1.1
+
+_No ranked results in this tier yet._
+
+#### qwen3.8-27b / T3 - high-end (32 GB) / v1.0 (legacy chunk counts)
 
 <table>
 <thead><tr>
@@ -25,79 +49,7 @@ _No ranked results in this tier yet._
 <th nowrap>Quant</th>
 <th nowrap>Contributor</th>
 <th nowrap>Hardware</th>
-<th nowrap>tok/s</th>
-<th nowrap>TTFT s</th>
-<th nowrap>Ctx</th>
-<th nowrap>KV</th>
-<th nowrap>Date</th>
-<th nowrap>Comment</th>
-</tr></thead>
-<tbody>
-<tr>
-<td nowrap>1</td>
-<td nowrap>UD-Q4_K_M</td>
-<td nowrap>TensorNom4d</td>
-<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
-<td nowrap>106.4</td>
-<td nowrap>18.9</td>
-<td nowrap>240000</td>
-<td nowrap>q8_0</td>
-<td nowrap>2026-12-07</td>
-<td nowrap>Unsloth UD-Q4_K_M; Qwen4 T3 baseline</td>
-</tr>
-</tbody></table>
-
-#### qwen4-35b-a3b / T4 - time-traveler (>32 GB)
-
-_No ranked results in this tier yet._
-
-#### qwen4-35b-a3b / unranked
-
-<table>
-<thead><tr>
-<th nowrap>#</th>
-<th nowrap>Quant</th>
-<th nowrap>Contributor</th>
-<th nowrap>Hardware</th>
-<th nowrap>tok/s</th>
-<th nowrap>TTFT s</th>
-<th nowrap>Ctx</th>
-<th nowrap>KV</th>
-<th nowrap>Date</th>
-<th nowrap>Comment</th>
-</tr></thead>
-<tbody>
-<tr>
-<td nowrap></td>
-<td nowrap>Q4_K_M</td>
-<td nowrap>TensorNom4d</td>
-<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
-<td nowrap>116</td>
-<td nowrap>18.1</td>
-<td nowrap>240000</td>
-<td nowrap>q8_0</td>
-<td nowrap>2026-12-07</td>
-<td nowrap>Qwen4 baseline: LM Studio settings, standalone…</td>
-</tr>
-</tbody></table>
-
-#### qwen3.8-27b / T1 - low-end (16 GB)
-
-_No ranked results in this tier yet._
-
-#### qwen3.8-27b / T2 - med-end (24 GB)
-
-_No ranked results in this tier yet._
-
-#### qwen3.8-27b / T3 - high-end (32 GB)
-
-<table>
-<thead><tr>
-<th nowrap>#</th>
-<th nowrap>Quant</th>
-<th nowrap>Contributor</th>
-<th nowrap>Hardware</th>
-<th nowrap>tok/s</th>
+<th nowrap>chunks/s</th>
 <th nowrap>TTFT s</th>
 <th nowrap>Ctx</th>
 <th nowrap>KV</th>
@@ -131,7 +83,7 @@ _No ranked results in this tier yet._
 </tr>
 </tbody></table>
 
-#### qwen3.8-27b / T4 - time-traveler (>32 GB)
+#### qwen3.8-27b / T4 - time-traveler (>32 GB) / v1.0 (legacy chunk counts)
 
 <table>
 <thead><tr>
@@ -139,7 +91,7 @@ _No ranked results in this tier yet._
 <th nowrap>Quant</th>
 <th nowrap>Contributor</th>
 <th nowrap>Hardware</th>
-<th nowrap>tok/s</th>
+<th nowrap>chunks/s</th>
 <th nowrap>TTFT s</th>
 <th nowrap>Ctx</th>
 <th nowrap>KV</th>
@@ -161,7 +113,7 @@ _No ranked results in this tier yet._
 </tr>
 </tbody></table>
 
-#### qwen3.8-27b / unranked
+#### qwen3.8-27b / unranked / v1.0 (legacy chunk counts)
 
 <table>
 <thead><tr>
@@ -169,7 +121,7 @@ _No ranked results in this tier yet._
 <th nowrap>Quant</th>
 <th nowrap>Contributor</th>
 <th nowrap>Hardware</th>
-<th nowrap>tok/s</th>
+<th nowrap>chunks/s</th>
 <th nowrap>TTFT s</th>
 <th nowrap>Ctx</th>
 <th nowrap>KV</th>
@@ -200,6 +152,66 @@ _No ranked results in this tier yet._
 <td nowrap>fp8_e4m3</td>
 <td nowrap>2026-08-24</td>
 <td nowrap>Default GX10 SGLang NVFP4+DFlash2; runs 2-3…</td>
+</tr>
+</tbody></table>
+
+#### qwen4-35b-a3b / T3 - high-end (32 GB) / v1.0 (legacy chunk counts)
+
+<table>
+<thead><tr>
+<th nowrap>#</th>
+<th nowrap>Quant</th>
+<th nowrap>Contributor</th>
+<th nowrap>Hardware</th>
+<th nowrap>chunks/s</th>
+<th nowrap>TTFT s</th>
+<th nowrap>Ctx</th>
+<th nowrap>KV</th>
+<th nowrap>Date</th>
+<th nowrap>Comment</th>
+</tr></thead>
+<tbody>
+<tr>
+<td nowrap>1</td>
+<td nowrap>UD-Q4_K_M</td>
+<td nowrap>TensorNom4d</td>
+<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>106.4</td>
+<td nowrap>18.9</td>
+<td nowrap>240000</td>
+<td nowrap>q8_0</td>
+<td nowrap>2026-12-07</td>
+<td nowrap>Unsloth UD-Q4_K_M; Qwen4 T3 baseline</td>
+</tr>
+</tbody></table>
+
+#### qwen4-35b-a3b / unranked / v1.0 (legacy chunk counts)
+
+<table>
+<thead><tr>
+<th nowrap>#</th>
+<th nowrap>Quant</th>
+<th nowrap>Contributor</th>
+<th nowrap>Hardware</th>
+<th nowrap>chunks/s</th>
+<th nowrap>TTFT s</th>
+<th nowrap>Ctx</th>
+<th nowrap>KV</th>
+<th nowrap>Date</th>
+<th nowrap>Comment</th>
+</tr></thead>
+<tbody>
+<tr>
+<td nowrap></td>
+<td nowrap>Q4_K_M</td>
+<td nowrap>TensorNom4d</td>
+<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>116</td>
+<td nowrap>18.1</td>
+<td nowrap>240000</td>
+<td nowrap>q8_0</td>
+<td nowrap>2026-12-07</td>
+<td nowrap>Qwen4 baseline: LM Studio settings, standalone…</td>
 </tr>
 </tbody></table>
 
