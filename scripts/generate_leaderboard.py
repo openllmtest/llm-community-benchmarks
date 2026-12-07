@@ -169,7 +169,8 @@ def condition_key(e):
     s = d.get("settings") if isinstance(d.get("settings"), dict) else {}
     v = d.get("variant") if isinstance(d.get("variant"), dict) else {}
     cond = json.dumps({"s": {k: s[k] for k in sorted(s)}, "file": v.get("file"),
-                       "q": v.get("quantization")}, sort_keys=True, default=str)
+                       "q": v.get("quantization"), "repo_id": v.get("repo_id"),
+                       "shards": v.get("shards")}, sort_keys=True, default=str)
     return (str(d.get("contributor", "?")).lower(), cond)
 
 
@@ -256,7 +257,7 @@ def conformance(data, model, tcfg):
     variant = data.get("variant") if isinstance(data.get("variant"), dict) else {}
     problems = []
     for key in rec:
-        got = variant.get(key) if key in ("file", "quantization") else settings.get(key)
+        got = variant.get(key) if key in ("file", "quantization", "repo_id", "shards") else settings.get(key)
         if got != rec[key]:
             shown = "missing" if got is None else repr(got)
             problems.append("%s=%s (pinned %r)" % (key, shown, rec[key]))
@@ -357,7 +358,8 @@ def render_type(tname, live_entries, config_entry):
         band, reason = (None, "") if not tiers else conformance(e["data"], e["_model"], config_entry)
         e["_band"], e["_reason"] = band, reason
 
-    if not live_entries:
+    configured_models = config_entry.get("models") or {}
+    if not live_entries and not configured_models:
         lines.append("_No results yet. Be the first to submit one!_")
         lines.append("")
         return lines, warnings
@@ -365,6 +367,8 @@ def render_type(tname, live_entries, config_entry):
     groups = {}
     for e in live_entries:
         groups.setdefault(e["_model"], []).append(e)
+    for model in configured_models:
+        groups.setdefault(model, [])
 
     def best_of(model):
         vals = [(e["data"].get("metrics") or {}).get(primary) for e in groups[model]
@@ -377,7 +381,10 @@ def render_type(tname, live_entries, config_entry):
         unranked = [e for e in entries if not (tiers and e["_band"])]
 
         if tiers:
+            recipes = (configured_models.get(model) or {}).get("recipes") or {}
             for ti, t in enumerate(tiers):  # fixed config order; T1..Tn label the tables
+                if model in configured_models and t["name"] not in recipes:
+                    continue  # no ranked recipe for this model/tier yet
                 rows = upsert([e for e in ranked if e["_band"] == t["name"]],
                               lambda e: str(e["data"].get("contributor", "?")).lower())
                 rows = sorted(rows, key=lambda e: rank_key(e, primary))

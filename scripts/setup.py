@@ -440,8 +440,10 @@ def check_models():
             continue
         print("%s - source: https://huggingface.co/%s" % (model_id, repo))
         seen = set()  # several tiers may share one file; report each once
-        for tier in recipes:
-            fname = (recipes[tier] or {}).get("file") or ""
+        # A split GGUF requires every shard, including the separate Engram data.
+        files = [fname for recipe in recipes.values()
+                 for fname in (recipe.get("shards") or [recipe.get("file")])]
+        for fname in files:
             if not fname or fname in seen:
                 continue
             seen.add(fname)

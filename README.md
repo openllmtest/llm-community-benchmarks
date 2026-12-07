@@ -171,12 +171,19 @@ _No ranked results in this tier yet._
 
 Every row above is a single verified run; the full generated copy with superseded history lives in [LEADERBOARD.md](LEADERBOARD.md). Ready to add your own hardware? The quick start below covers the whole flow, and [CONTRIBUTING.md](CONTRIBUTING.md) has every detail.
 
+## Model groups
+
+- [Qwen4-35B-A3B](benchmarks/inference-speed/qwen4-35b-a3b/README.md): MoE, four Unsloth GGUF tier recipes: UD-Q2_K_XL (16 GB), UD-Q4_K_M (24 / 32 GB), Q8_0 (>32 GB), with 8 active routed experts and model-specific memory placement.
+- [Qwen3.8-27B](benchmarks/inference-speed/qwen3.8-27b/README.md): original four-tier MTP-enabled benchmark and existing results.
+
+Both use the same inference-speed protocol and prompt presets. Select the model group in the runner.
+
 ## Prerequisites
 
 - **OS:** Windows 10/11, macOS (Intel or Apple Silicon) or Linux (x64 or arm64).
 - **Python ≥ 3.9** on your PATH (`python --version` should print it; `setup.py` checks and tells you if yours is missing or old). Standard library only, so there is nothing to `pip install`.
 - **GPU runs:** an NVIDIA GPU with a current driver. The prebuilt llama.cpp assets carry the CUDA runtime, so no local CUDA toolkit is needed. Ranked tiers start at 16 GB of VRAM; smaller cards still run fine but their results are listed *unranked*. No NVIDIA GPU? A CPU-only build works too, but expect very slow runs.
-- **Disk space:** ~2 GB for the llama.cpp tools folder plus one model file per tier you plan to run (~9-30 GB each, stored in the gitignored `tools/models/`); budget ~45 GB free if you want more than one tier on disk at once.
+- **Disk space:** ~2 GB for the llama.cpp tools folder plus the model files for each quantization you plan to run (stored in the gitignored `tools/models/`; Qwen4 requires both shards: approximately 28 GB for UD-Q2_K_XL, 35 GB for UD-Q4_K_M, or 60 GB for Q8_0). T2 and T3 Qwen4 share one download. You can reuse an existing exact GGUF with `--model <path>` (first shard for split models).
 - **Internet** access to github.com and huggingface.co for the one-time downloads (partial downloads resume where they left off).
 
 ## Quick start (automated path)
@@ -186,7 +193,7 @@ Two scripts do most of the work (Python standard library only, nothing to instal
 ```sh
 python scripts/setup.py            # once: checks Python, fetches a prebuilt llama.cpp into tools/ (CUDA/CPU auto)
 python scripts/run_benchmark.py    # interactive: pick your VRAM tier -> runs the pinned recipe + probe,
-                                   # downloads the model file if missing, writes <result_id>.json + .raw.txt
+                                   # downloads the model file(s) if missing, writes <result_id>.json + .raw.txt
                                    # and validates them locally
 ```
 
@@ -196,7 +203,7 @@ python scripts/run_benchmark.py    # interactive: pick your VRAM tier -> runs th
 
 1. pick model group + VRAM tier; the pinned recipe comes straight from `config/benchmark_types.json`, so nothing can drift from the protocol;
 2. ask only your GPU type + VRAM (the technical minimum that decides your tier; auto-detected, both editable);
-3. show your tier's exact server command + preset prompt, downloading your pinned GGUF into `tools/models/` if it is missing;
+3. show your tier's exact server command + preset prompt, downloading your pinned GGUF (all shards for split models) into `tools/models/` if missing;
 4. start `llama-server` with the pinned recipe (or reuse one you started yourself with `--attach`) and run the model group's probe: an untimed warmup, then 3 measured runs of the tier's large-context preset (≤400 reply tokens each); at bigger tiers the first token can take minutes;
 5. ask only what a machine cannot know (GitHub username, date, optional comment), write `results/<your-tier>/<result_id>.json` + `<result_id>.raw.txt` into your tier's folder (`results/unranked/` when the run does not match a pinned tier), and validate them locally with `validate_results.py`.
 
@@ -212,16 +219,18 @@ Note the current Windows + NVIDIA packaging: each build ships as **two** archive
 
 ## Running it manually
 
-Everything below is what `run_benchmark.py` does under the hood; a hand-made result is indistinguishable from a scripted one. Per-tier values always come from [the pinned recipe table](benchmarks/inference-speed/qwen3.8-27b/README.md), never improvised per run.
+Everything below is what `run_benchmark.py` does under the hood; a hand-made result is indistinguishable from a scripted one. Per-tier values always come from the selected model's pinned recipe table: [Qwen4-35B-A3B](benchmarks/inference-speed/qwen4-35b-a3b/README.md) or [Qwen3.8-27B](benchmarks/inference-speed/qwen3.8-27b/README.md), never improvised per run.
 
 1. **Get `llama-server`.** Let `setup.py` fetch it, or install by hand (above) so a working binary is on your PATH or in `tools/llama.cpp/`.
-2. **Download your tier's model file.** The pinned table links each exact GGUF straight from Hugging Face; run the server *from that folder* (the commands reference the file by bare name, or pass a full path to `-m`).
-3. **Start the server** with *your tier's exact block* from [Exact commands](benchmarks/inference-speed/qwen3.8-27b/README.md#exact-commands): model, context, KV cache type and MTP flags are all pinned per tier; keep it running (no other GPU load). Wait for `server is listening` in the log.
+2. **Download your tier's model file.** The pinned table links each exact GGUF straight from Hugging Face; for split models download every shard into the same folder. Run the server *from that folder* (the commands reference the first file by bare name, or pass a full path to `-m`).
+3. **Start the server** with *your tier's exact block* from the selected model README: model, context, KV cache type, MTP flags and any MoE settings are all pinned per tier; keep it running (no other GPU load). Wait for `server is listening` in the log.
 4. **Run the probe** in a second terminal:
 
    ```sh
    python benchmarks/inference-speed/qwen3.8-27b/probe.py --preset <your-tier's-preset>
-   # e.g. --preset Prompt_35_000_tkn.txt for low-end; bare names resolve against test-data/ automatically
+   # or for Qwen4 T3:
+   python benchmarks/inference-speed/qwen4-35b-a3b/probe.py --preset Prompt_120_000_tkn.txt
+   # bare names resolve against test-data/ automatically
    ```
 
    It does one untimed warmup, then 3 measured runs of the tier's pinned large-context prompt (≤400 reply tokens each). At bigger tiers the first token can take several minutes to arrive, so do not kill the probe early. Take the **OVERALL medians** printed at the end: those are `metrics.token_generation_tps` and `metrics.ttft_s`.
@@ -277,7 +286,7 @@ python scripts/validate_results.py
 
 and open a PR. No dependencies to install; everything is Python standard library.
 
-Current benchmark types: **inference speed** (protocol v1.0: `llama-server` + pinned probe, one recipe per VRAM tier). New types start as an issue first; adding one means a new `benchmarks/<type>/` folder with its protocol, plus an entry in `config/benchmark_types.json`.
+Current benchmark types: **inference speed** (protocol v1.0: `llama-server` + pinned probe, model-specific VRAM tier recipes). New types start as an issue first; adding one means a new `benchmarks/<type>/` folder with its protocol, plus an entry in `config/benchmark_types.json`.
 
 ## Attribution
 

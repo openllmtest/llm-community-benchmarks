@@ -1,6 +1,6 @@
 # Protocol: inference speed (v1.0)
 
-Single-stream decode throughput on local hardware, measured against a running `llama-server` with the **pinned recipe** that your model group defines for your VRAM tier. For models that ship an MTP (multi-token-prediction) module (like qwen3.8-27b), the MTP speculative path is part of every pinned recipe: it is on for everyone, so each row already shows what the family does at its best on a given class of card. There are no per-contributor A/B experiments in this repo.
+Single-stream decode throughput on local hardware, measured against a running `llama-server` with the **pinned recipe** that your model group defines for your VRAM tier. MTP (multi-token-prediction) is pinned per model recipe: it remains on for Qwen3.8-27B, while the Qwen4-35B-A3B uses it off to match the supplied LM Studio setup. Every ranked run in a given model and tier uses the same setting. There are no per-contributor A/B experiments in this repo.
 
 The leaderboard ranks rows **within a VRAM tier** (rows are comparable only against other rows using the same pinned recipe). Runs with different settings are still welcome and listed under *unranked*; they still do not rank.
 
@@ -12,7 +12,7 @@ The leaderboard ranks rows **within a VRAM tier** (rows are comparable only agai
 
 ## Pinned recipes per VRAM tier
 
-VRAM tiers for this type are defined in [`config/benchmark_types.json`](../../config/benchmark_types.json). Four tiers, numbered **T1** to **T4**, each pinned to one **marketed VRAM value**; going up a tier always means better quantization, longer context and less-quantized KV cache. Test conditions per tier (current model group: `qwen3.8-27b`; its [README](qwen3.8-27b/README.md#exact-commands) carries the exact server commands):
+VRAM tiers for this type are defined in [`config/benchmark_types.json`](../../config/benchmark_types.json). Four tiers, numbered **T1** to **T4**, use marketed VRAM classes. Each model group pins its own conditions, and tiers without a tested recipe remain unranked. See the model-specific recipes and commands: [Qwen3.8-27B](qwen3.8-27b/README.md#exact-commands) or [Qwen4-35B-A3B](qwen4-35b-a3b/README.md#exact-commands). The original Qwen3.8 tier conditions are listed below for reference:
 
 **T1 - low-end / 16 GB.** Entry class for this model on consumer cards (e.g. RTX 4080, RTX 4060 Ti with 16 GB): the best quantization that still fits in 16 GB including KV cache headroom.
 - Model file: `Qwen3.8-27B-UD-Q2_K_XL.gguf` (quantization `UD-Q2_K_XL`)
@@ -40,9 +40,9 @@ VRAM tiers for this type are defined in [`config/benchmark_types.json`](../../co
 
 Record `hardware.vram_gb` as the card's **marketed** size: a "32 GB" card that reports 31.9 counts as 32; validation snaps it. Sizes between pins, or below 16, still validate and are listed *unranked*.
 
-Your model group's `README.md` pins one complete condition per tier: model file + quantization, context length, KV cache quantization, offload depth, flash attention, MTP flags and the preset prompt file; see the table in [`qwen3.8-27b/README.md`](qwen3.8-27b/README.md). **Run your tier's row exactly.** That is what makes rows within a tier apples-to-apples comparable.
+Your model group's `README.md` pins one complete condition per tier: model file + quantization, context length, KV cache quantization, offload depth, flash attention, MTP flags and the preset prompt file; see the table in [`qwen3.8-27b/README.md`](qwen3.8-27b/README.md). MoE recipes may also pin active expert count, CPU expert offload, Engram placement and loading behavior. **Run your model and tier's row exactly.** That is what makes rows within a tier apples-to-apples comparable.
 
-- A result is *ranked* only when `hardware.vram_gb` snaps to a tier's pinned VRAM value (**above the highest pin ranks as `time-traveler`**) **and** it reproduces every pinned value (the settings plus `variant.file` / `quantization`).
+- A result is *ranked* only when `hardware.vram_gb` snaps to a tier's pinned VRAM value (**above the highest pin ranks as `time-traveler`**) **and** it reproduces every pinned value (the settings plus `variant.file` / `quantization` and `variant.repo_id` / `variant.shards` where pinned).
 - Deviating does not invalidate your run: CI still accepts the file, but the leaderboard lists it under *unranked*. If a pinned recipe is wrong for that hardware class (OOMs, file missing on Hugging Face…), fix the table via issue + PR to the model's README and config; do not improvise per run.
 
 ## How to measure
@@ -73,7 +73,7 @@ For every inference-speed v1.0 result these `settings` keys must be present. CI 
 | `kv_cache_quant` | KV cache quantization: the `--cache-type-k/v` value, e.g. `q4_0`, `f16` |
 | `mtp_enabled` | whether the MTP speculative path was active (`true` for every pinned qwen3.8-27b run) |
 
-Tier recipes pin additional keys on top (for `qwen3.8-27b`: `spec_draft_n_max`, `flash_attn`). CI does not reject a file missing them, but without them the row can never be *ranked*; conformance is checked against [`config/benchmark_types.json`](../../config/benchmark_types.json).
+Tier recipes pin additional keys on top (for `qwen3.8-27b`: `spec_draft_n_max`, `flash_attn`; for `qwen4-35b-a3b`: the MoE and memory-placement settings specified in its README). CI does not reject a file missing them, but without them the row can never be *ranked*; conformance is checked against [`config/benchmark_types.json`](../../config/benchmark_types.json).
 
 Also recommended for every run: `variant.file` (the exact GGUF), `hardware.vram_gb`, and `settings.prompt_tokens` (nominal token size of your prompt preset in tokens, recorded with the result); a short `comment` appears as its own column in [LEADERBOARD.md](../../LEADERBOARD.md).
 
