@@ -6,7 +6,7 @@ The leaderboard ranks rows **within the same model, VRAM tier and protocol versi
 
 ## Measurement correction (v1.1)
 
-Protocol v1.0 counted nonempty streaming response chunks as if they were individual tokens. A backend may send several tokens in one chunk, especially with speculative decoding, so this undercounted decode throughput and made different streaming behaviors incomparable. Protocol v1.1 keeps every model recipe, workload and timing window unchanged, but explicitly requests `stream_options.include_usage` and uses the server-reported `usage.completion_tokens` as the numerator. The original v1.0 files remain immutable and appear in separately labeled historical chunk/s tables; they must not be treated as corrected token/s results. Rerun the corrected probe for a v1.1 result.
+Protocol v1.0 counted nonempty streaming response chunks as if they were individual tokens. A backend may send several tokens in one chunk, especially with speculative decoding, so this undercounted decode throughput and made different streaming behaviors incomparable. Protocol v1.1 keeps every model recipe, workload and timing window unchanged, but explicitly requests `stream_options.include_usage` and uses the server-reported `usage.completion_tokens` as the numerator. The original v1.0 files remain immutable for historical provenance and contributor credit, but their scores are excluded from the current leaderboard. They must not be treated as corrected token/s results. Rerun the corrected probe for a v1.1 result.
 
 ## Tool
 

@@ -116,7 +116,7 @@ python3 probe.py --preset Prompt_120_000_tkn.txt
 | Information | Field in the result JSON | Value for this model group |
 |---|---|---|
 | Speed | `metrics.token_generation_tps` | the probe's OVERALL median decode (tok/s): what your tier table ranks by |
-| Token count method | `settings.token_count_method` | `usage.completion_tokens` (v1.1; historical v1.0 chunk counts are ranked separately) |
+| Token count method | `settings.token_count_method` | `usage.completion_tokens` (v1.1; historical v1.0 chunk counts are archived, not ranked on the current leaderboard) |
 | Time to first token (≈ how long the preset takes to process at this context) | `metrics.ttft_s` | the probe's OVERALL median TTFT, in seconds |
 | Exact model file + quantization | `variant.file`, `variant.quantization` | your tier's row in the table above |
 | GPU type + VRAM (it must snap to your tier's pin, see the table above) | `hardware.gpu`, `hardware.vram_gb` | e.g. `NVIDIA RTX 3090 (24 GB)` / `24` |
