@@ -351,7 +351,8 @@ def render_type(tname, live_entries, config_entry):
 
     tiers = [t for t in config_entry.get("tiers", []) if isinstance(t, dict) and t.get("name")]
     primary = config_entry.get("primary_metric", "")
-    mdefs = metric_defs(config_entry)
+    current_version = config_entry.get("protocol_version")
+    legacy_versions = config_entry.get("legacy_protocol_versions") or []
 
     # tier conformance decides ranked vs unranked (tiered types only)
     for e in live_entries:
@@ -366,17 +367,19 @@ def render_type(tname, live_entries, config_entry):
 
     groups = {}
     for e in live_entries:
-        groups.setdefault(e["_model"], []).append(e)
+        version = e["data"].get("protocol_version") if current_version else None
+        groups.setdefault((e["_model"], version), []).append(e)
     for model in configured_models:
-        groups.setdefault(model, [])
+        groups.setdefault((model, current_version), [])
 
-    def best_of(model):
-        vals = [(e["data"].get("metrics") or {}).get(primary) for e in groups[model]
-                if is_rankable((e["data"].get("metrics") or {}).get(primary))]
-        return max(vals, default=0.0)
-
-    for model in sorted(groups, key=lambda k: (-best_of(k), k)):
-        entries = groups[model]
+    # Current protocol first, then historical cohorts. Never sort or upsert a
+    # result together with an incompatible measurement version.
+    for model, version in sorted(groups, key=lambda k: (k[1] != current_version, k[0], str(k[1]))):
+        entries = groups[(model, version)]
+        legacy = version in legacy_versions
+        label = " / v%s%s" % (version, " (legacy chunk counts)" if legacy else "") if version else ""
+        mdefs = [dict(m, header="chunks/s") if legacy and m["key"] == primary else m
+                 for m in metric_defs(config_entry)]
         ranked = [e for e in entries if tiers and e["_band"]]
         unranked = [e for e in entries if not (tiers and e["_band"])]
 
@@ -388,7 +391,9 @@ def render_type(tname, live_entries, config_entry):
                 rows = upsert([e for e in ranked if e["_band"] == t["name"]],
                               lambda e: str(e["data"].get("contributor", "?")).lower())
                 rows = sorted(rows, key=lambda e: rank_key(e, primary))
-                lines.append("### %s / T%d - %s (%s)" % (md_escape(model), ti + 1, md_escape(t["name"]), band_label(t, tiers)))
+                if legacy and not rows:
+                    continue  # no empty historical tables
+                lines.append("### %s / T%d - %s (%s)%s" % (md_escape(model), ti + 1, md_escape(t["name"]), band_label(t, tiers), label))
                 lines.append("")
                 if not rows:
                     lines.append("_No ranked results in this tier yet._")
@@ -418,7 +423,7 @@ def render_type(tname, live_entries, config_entry):
                 # Same columns as the ranked tier tables, nothing else: the section
                 # title tells the story and no rank is assigned (empty "#" cell).
                 rows = sorted(upsert(unranked, condition_key), key=lambda e: rank_key(e, primary))
-                lines.append("### %s / unranked" % md_escape(model))
+                lines.append("### %s / unranked%s" % (md_escape(model), label))
                 lines.append("")
                 header = ["#", "Quant", "Contributor", "Hardware"] + [m["header"] for m in mdefs] \
                     + ["Ctx", "KV", "Date", "Comment"]
@@ -441,7 +446,7 @@ def render_type(tname, live_entries, config_entry):
             rows = sorted(upsert(entries, condition_key), key=lambda e: rank_key(e, primary))
             setting_defs = [s for s in config_entry.get("settings_columns", [])
                             if isinstance(s, dict) and s.get("key")]
-            lines.append("### %s" % md_escape(model))
+            lines.append("### %s%s" % (md_escape(model), label))
             lines.append("")
             header = ["#", "Quant", "Contributor", "Hardware"] \
                 + [s["header"] for s in setting_defs] + [m["header"] for m in mdefs] \

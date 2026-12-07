@@ -1,6 +1,8 @@
 """Regression tests for model-specific inference-speed recipes (stdlib only)."""
 
 import copy
+import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -107,6 +109,38 @@ class Qwen4RecipeTests(unittest.TestCase):
             self.assertIn("qwen4-35b-a3b / T%d" % tier, text)
         self.assertFalse(warnings)
 
+    def test_protocol_versions_do_not_mix_or_upsert_each_other(self):
+        old = self.make_result("high-end", 32)
+        old.update(protocol_version="1.0", contributor="Tester",
+                   date="2026-12-07", metrics={"token_generation_tps": 62.3, "ttft_s": 23.3})
+        new = copy.deepcopy(old)
+        new.update(protocol_version="1.1", metrics={"token_generation_tps": 140.0, "ttft_s": 23.3})
+        new["settings"]["token_count_method"] = "usage.completion_tokens"
+        rows = [{"id": str(i), "_model": self.model, "data": d} for i, d in enumerate((old, new))]
+        lines, warnings = leaderboard.render_type("inference-speed", rows, self.cfg)
+        text = "\n".join(lines)
+        self.assertIn("T3 - high-end (32 GB) / v1.1", text)
+        self.assertIn("T3 - high-end (32 GB) / v1.0 (legacy chunk counts)", text)
+        current, legacy = text.split("T3 - high-end (32 GB) / v1.0 (legacy chunk counts)", 1)
+        self.assertIn("<td nowrap>140</td>", current)
+        self.assertNotIn("<td nowrap>62.3</td>", current)
+        self.assertIn("<td nowrap>62.3</td>", legacy)
+        self.assertIn("<th nowrap>chunks/s</th>", legacy)
+        self.assertFalse(warnings)
+
+    def test_current_protocol_requires_actual_token_count_method(self):
+        data = self.make_result("high-end", 32)
+        data.update(protocol_version="1.1", metrics={"token_generation_tps": 140.0, "ttft_s": 23.3})
+        path = str(Path(runner.ROOT) / "benchmarks/inference-speed" / self.model / "results/high-end/test.json")
+        requirements = validator.load_type_requirements(runner.ROOT)
+        errors, _ = validator.check_type_requirements(data, path, requirements)
+        self.assertTrue(any("token_count_method" in error for error in errors))
+        data["settings"]["token_count_method"] = "usage.completion_tokens"
+        self.assertFalse(validator.check_type_requirements(data, path, requirements)[0])
+        data["protocol_version"] = "1.0"
+        del data["settings"]["token_count_method"]
+        self.assertFalse(validator.check_type_requirements(data, path, requirements)[0])
+
     def test_split_model_downloads_missing_shard_only_and_reuses_both(self):
         files = self.recipe["shards"]
         repo = self.recipe["repo_id"]
@@ -141,6 +175,48 @@ class Qwen4RecipeTests(unittest.TestCase):
             self.assertEqual(Path(runner.resolve_model(self.recipe["file"], self.recipe["repo_id"], str(first), files)), first)
             with self.assertRaisesRegex(SystemExit, "first shard"):
                 runner.resolve_model(self.recipe["file"], self.recipe["repo_id"], str(second), files)
+
+
+class ProbeTokenCountingTests(unittest.TestCase):
+    @staticmethod
+    def sse(events):
+        return io.BytesIO(("".join("data: " + json.dumps(event) + "\n\n" for event in events)
+                           + "data: [DONE]\n\n").encode("utf-8"))
+
+    def test_grouped_content_uses_reported_completion_tokens_for_both_models(self):
+        for model in ("qwen3.8-27b", "qwen4-35b-a3b"):
+            with self.subTest(model=model):
+                probe = runner.load_probe_module(model)
+                events = [
+                    {"choices": [{"delta": {"role": "assistant"}}], "usage": None},
+                    {"choices": [{"delta": {"content": "one two three"}}]},
+                    {"choices": [{"delta": {"content": " four five six"}}]},
+                    {"choices": [{"delta": {}, "finish_reason": "length"}]},
+                    {"choices": [], "usage": {"completion_tokens": 6, "prompt_tokens": 120495}},
+                ]
+                with mock.patch.object(probe.urllib.request, "urlopen", return_value=self.sse(events)) as opener, \
+                        mock.patch.object(probe.time, "perf_counter", side_effect=[100.0, 123.3, 125.3]):
+                    result = probe.stream_chat("workload", 400, "http://127.0.0.1:8080")
+                self.assertEqual(result[0], 6)
+                self.assertAlmostEqual(result[1], 23.3)
+                self.assertAlmostEqual(result[2], 3.0)  # 6 tokens / 2 seconds, not 2 chunks / 2 seconds
+                self.assertEqual(result[3:], ("one two three four five six", 120495, 2))
+                payload = json.loads(opener.call_args.args[0].data)
+                self.assertTrue(payload["stream_options"]["include_usage"])
+                self.assertIn("prompt_tokens 120495 | streamed_chunks 2", probe.format_measured_run(1, result))
+
+    def test_missing_usage_never_falls_back_to_chunks(self):
+        probe = runner.load_probe_module("qwen4-35b-a3b")
+        events = [{"choices": [{"delta": {"content": "text"}}]}]
+        with mock.patch.object(probe.urllib.request, "urlopen", return_value=self.sse(events)), \
+                mock.patch.object(probe.time, "perf_counter", side_effect=[0.0, 1.0]):
+            with self.assertRaisesRegex(RuntimeError, "Refusing to count streamed chunks"):
+                probe.stream_chat("workload", 400, "http://127.0.0.1:8080")
+
+    def test_single_content_event_is_not_a_measurable_decode_run(self):
+        probe = runner.load_probe_module("qwen4-35b-a3b")
+        with self.assertRaisesRegex(RuntimeError, "did not stream enough content"):
+            probe.format_measured_run(1, (400, 20.0, 0.0, "text", 120495, 1))
 
 
 if __name__ == "__main__":

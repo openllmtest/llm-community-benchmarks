@@ -179,6 +179,8 @@ def results_subfolder(vram, tiers, picked_tier_name, variant_conforms):
 
 
 def protocol_version(type_cfg):
+    if isinstance(type_cfg.get("protocol_version"), str):
+        return type_cfg["protocol_version"]
     proto = os.path.join(ROOT, "benchmarks", TYPE_NAME, "PROTOCOL.md")
     try:
         with open(proto, "r", encoding="utf-8-sig") as fh:
@@ -545,17 +547,20 @@ def run_probe_pass(probe_mod, preset_path, url):
     lines = []
     line0 = "preset: %s (%d chars)" % (os.path.basename(preset_path), len(user_message))
     print(line0); lines.append(line0)
+    method_line = "token count method: %s" % probe_mod.TOKEN_COUNT_METHOD
+    print(method_line); lines.append(method_line)
     print(); lines.append("")
 
     probe_mod.stream_chat("warm up", probe_mod.WARMUP_MAX_TOKENS, url)  # untimed warmup
 
-    ttfts, speeds = [], []
+    ttfts, speeds, prompt_counts = [], [], []
     for i in range(probe_mod.RUNS_PER_PROMPT):
-        counted, ttft, speed, answer = probe_mod.stream_chat(user_message, probe_mod.MAX_TOKENS, url)
+        result = probe_mod.stream_chat(user_message, probe_mod.MAX_TOKENS, url)
+        counted, ttft, speed, answer, prompt_tokens, _chunks = result
         ttfts.append(ttft)
         speeds.append(speed)
-        ln = "run %d/%d | tokens %d | TTFT %.1f s | decode %.1f tok/s" \
-             % (i + 1, probe_mod.RUNS_PER_PROMPT, counted, ttft, speed)
+        prompt_counts.append(prompt_tokens)
+        ln = probe_mod.format_measured_run(i + 1, result)
         print(ln); lines.append(ln)
         preview = " ".join(answer.split())
         if len(preview) > 240:
@@ -567,9 +572,12 @@ def run_probe_pass(probe_mod, preset_path, url):
     overall = ("OVERALL (%d measured runs): median decode %.1f tok/s \u00b7 mean %.1f | median TTFT %.1f s"
                % (probe_mod.RUNS_PER_PROMPT, st.median(speeds), st.mean(speeds), st.median(ttfts)))
     print(overall); lines.append(overall)
+    prompt_line = "actual prompt token count (median): %d" % st.median(prompt_counts)
+    print(prompt_line); lines.append(prompt_line)
     metrics = {
         "token_generation_tps": float("%.1f" % st.median(speeds)),   # exactly as printed above
         "ttft_s": float("%.1f" % st.median(ttfts)),
+        "prompt_tokens_actual": st.median(prompt_counts),
     }
     return lines, metrics
 
@@ -746,7 +754,11 @@ def _run(args):
             raw_parts.extend(server.lines)
 
         probe_mod = load_probe_module(model)
-        client_lines, metrics = run_probe_pass(probe_mod, preset_path, url)
+        try:
+            client_lines, metrics = run_probe_pass(probe_mod, preset_path, url)
+        except RuntimeError as exc:
+            print("\n  error: %s - no result files written." % exc)
+            return 1
         zero = [ln for ln in client_lines if re.match(r"^run \d+/\d+ \| tokens 0 ", ln)]
         if zero:  # an empty run would poison the medians - never record partial data
             print("\n  error: a measured run produced no reply tokens (%s) - not recording this." % zero[0])
@@ -784,6 +796,7 @@ def _run(args):
         data["variant"] = variant
         data["hardware"] = hardware
         data["settings"] = {k: v for k, v in recipe.items() if k not in ("file", "quantization", "repo_id", "shards")}
+        data["settings"]["token_count_method"] = probe_mod.TOKEN_COUNT_METHOD
         pt = (model_cfg.get("preset_tokens") or {}).get(tier_name)
         if isinstance(pt, (int, float)) and pt > 0:
             data["settings"]["prompt_tokens"] = pt
