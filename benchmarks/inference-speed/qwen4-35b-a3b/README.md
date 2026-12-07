@@ -29,6 +29,17 @@ The original LM Studio configuration (Q4_K_M, 240000 context, q8_0 KV, 8 experts
 
 The pinned **Unsloth UD-Q4_K_M T3 recipe** was subsequently verified on the RTX 5090 with llama-server b13043: **106.4 streamed chunks/s median, 18.9 s median TTFT** under historical protocol v1.0 ([ranked result](results/high-end/2026-12-07-tensornom4d-qwen4-35b-a3b-53af25.json), [raw output](results/high-end/2026-12-07-tensornom4d-qwen4-35b-a3b-53af25.raw.txt)). T1, T2 and T4 still await measured hardware runs. The v1.1 probe now counts actual completion tokens; these historical scores require fresh runs before they can be compared on the corrected leaderboard.
 
+### Corrected protocol v1.1 results (RTX 5090)
+
+Both runs used the same Unsloth UD-Q4_K_M GGUF, Q8_0 KV cache, eight routed experts and the same 120,496-token actual prompt, with three 400-token completions and no prompt cache.
+
+| Configuration | Median decode | Median TTFT | Classification |
+|---|---:|---:|---|
+| 240k context, MTP off | 101.4 tok/s | 19.6 s | [T3 ranked](results/high-end/2026-12-07-tensornom4d-qwen4-35b-a3b-eca743.json) |
+| 128k context, MTP on (2 drafts) | 135.3 tok/s | 20.1 s | [Unranked alternative](results/unranked/2026-12-07-tensornom4d-qwen4-35b-a3b-9a2888.json) |
+
+The alternative is an actual measured optimization, not a replacement for the pinned T3 recipe. The context allocation and MTP settings differ; therefore its speed is not directly ranked against the baseline. Both result logs include actual server usage, native timing and GPU-memory telemetry.
+
 Use a recent Qwen4-capable llama.cpp build (support landed in December 2026). If necessary, run `python scripts/setup.py --force-download`.
 
 ## Exact commands
