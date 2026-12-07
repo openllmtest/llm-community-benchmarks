@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B (pinned test setup)
 
-[Qwen4](https://huggingface.co/Qwen/Qwen4-35B-A3B) is a mixture-of-experts (MoE) model with 256 routed experts, 8 selected per token, plus one shared expert. The GGUF contains 40 backbone blocks and one MTP block. The benchmark follows the four-tier design from [Qwen3.8](../qwen3.8-27b/README.md) with the same context windows, KV cache types, prompts and measurement procedure ([protocol v1.0](../PROTOCOL.md)). The model quantizations and MoE memory placement are adapted to Qwen4.
+[Qwen4](https://huggingface.co/Qwen/Qwen4-35B-A3B) is a mixture-of-experts (MoE) model with 256 routed experts, 8 selected per token, plus one shared expert. The GGUF contains 40 backbone blocks and one MTP block. The benchmark follows the four-tier design from [Qwen3.8](../qwen3.8-27b/README.md) with the same context windows, KV cache types, prompts and measurement procedure ([protocol v1.1](../PROTOCOL.md)). The model quantizations and MoE memory placement are adapted to Qwen4.
 
 ## Pinned recipe per VRAM tier
 
@@ -25,9 +25,9 @@ T1/T2 use fixed partial CPU expert offload to leave memory for the pinned long c
 
 ### Initial reference result
 
-The original LM Studio configuration (Q4_K_M, 240000 context, q8_0 KV, 8 experts) reported about 98 tok/s at 120k prompt size. On an RTX 5090, standalone llama-server b13043 produced 116.0 tok/s median decode and 18.1 s median TTFT using the **LM Studio Community** GGUF. This [result](results/unranked/2026-12-07-tensornom4d-qwen4-35b-a3b-aaf630.json) and [raw output](results/unranked/2026-12-07-tensornom4d-qwen4-35b-a3b-aaf630.raw.txt) are preserved as unranked because the final tier recipe uses Unsloth.
+The original LM Studio configuration (Q4_K_M, 240000 context, q8_0 KV, 8 experts) reported about 98 tok/s at 120k prompt size. On an RTX 5090, standalone llama-server b13043 reported 116.0 streamed chunks/s median and 18.1 s median TTFT under historical protocol v1.0 using the **LM Studio Community** GGUF. This [result](results/unranked/2026-12-07-tensornom4d-qwen4-35b-a3b-aaf630.json) and [raw output](results/unranked/2026-12-07-tensornom4d-qwen4-35b-a3b-aaf630.raw.txt) are preserved as unranked because the final tier recipe uses Unsloth.
 
-The pinned **Unsloth UD-Q4_K_M T3 recipe** was subsequently verified on the RTX 5090 with llama-server b13043: **106.4 tok/s median decode, 18.9 s median TTFT** ([ranked result](results/high-end/2026-12-07-tensornom4d-qwen4-35b-a3b-53af25.json), [raw output](results/high-end/2026-12-07-tensornom4d-qwen4-35b-a3b-53af25.raw.txt)). T1, T2 and T4 still await measured hardware runs.
+The pinned **Unsloth UD-Q4_K_M T3 recipe** was subsequently verified on the RTX 5090 with llama-server b13043: **106.4 streamed chunks/s median, 18.9 s median TTFT** under historical protocol v1.0 ([ranked result](results/high-end/2026-12-07-tensornom4d-qwen4-35b-a3b-53af25.json), [raw output](results/high-end/2026-12-07-tensornom4d-qwen4-35b-a3b-53af25.raw.txt)). T1, T2 and T4 still await measured hardware runs. The v1.1 probe now counts actual completion tokens; these historical scores require fresh runs before they can be compared on the corrected leaderboard.
 
 Use a recent Qwen4-capable llama.cpp build (support landed in December 2026). If necessary, run `python scripts/setup.py --force-download`.
 
@@ -121,6 +121,7 @@ Record the usual metrics, hardware, exact tool version and raw log. Ranked rows 
 | `settings.load_mode` | `mmap` |
 | `settings.lazy_mode` | `on` |
 | `settings.fit_enabled` | `false` |
+| `settings.token_count_method` | `usage.completion_tokens` (v1.1 only) |
 | `settings.prompt_tokens` | `35000` / `75000` / `120000` / `120000` |
 
 The automated runner records the fields and writes the JSON and raw log to the appropriate tier. Manually measured alternatives (including MTP, another quantizer, different CPU expert offload or other context sizes) belong under `results/unranked/`. Validate with `python scripts/validate_results.py`, then contribute both files via PR as described in [CONTRIBUTING.md](../../../CONTRIBUTING.md).

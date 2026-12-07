@@ -148,7 +148,10 @@ def load_type_requirements(root):
         tiers = [t for t in tcfg.get("tiers", []) if isinstance(t, dict) and t.get("name")]
         models_raw = tcfg.get("models") if isinstance(tcfg.get("models"), dict) else {}
         out[tname] = {"metrics": metric_keys, "settings": setting_keys,
-                      "tiers": tiers, "models": models_raw}
+                      "tiers": tiers, "models": models_raw,
+                      "protocol_version": tcfg.get("protocol_version"),
+                      "legacy_protocol_versions": tcfg.get("legacy_protocol_versions", []),
+                      "protocol_settings": tcfg.get("protocol_settings", {})}
     return out
 
 
@@ -235,6 +238,11 @@ def check_type_requirements(data, path, type_req):
             data.get("result_id", "?"), tname))
         return errors, []
     req = type_req[tname]
+    version = data.get("protocol_version")
+    current_version = req.get("protocol_version")
+    if current_version and version not in [current_version] + req.get("legacy_protocol_versions", []):
+        errors.append("%s: unsupported protocol version %r for '%s'" %
+                      (data.get("result_id", "?"), version, tname))
 
     metrics = data.get("metrics") or {}
     for key in req["metrics"]:
@@ -249,6 +257,11 @@ def check_type_requirements(data, path, type_req):
                 "%s: setting '%s' required for benchmark type '%s'. Record the value you actually ran "
                 "(see PROTOCOL.md and the model's README)" % (data.get("result_id", "?"), key, tname)
             )
+    version_settings = req.get("protocol_settings", {}).get(version, {}) if isinstance(version, str) else {}
+    for key, expected in version_settings.items():
+        if settings.get(key) != expected:
+            errors.append("%s: protocol v%s requires settings.%s = %r" %
+                          (data.get("result_id", "?"), version, key, expected))
 
     # folder placement must agree with the data: a run that snaps to a pinned
     # VRAM value AND reproduces that tier's recipe exactly goes into that

@@ -1,7 +1,10 @@
 {
   "inference-speed": {
     "title": "Inference speed",
-    "description": "Single-stream decode throughput on local hardware (llama-server + the model group's pinned probe). One pinned recipe per VRAM tier; rows are ranked within a tier, everything else is listed unranked. Protocol: benchmarks/inference-speed/PROTOCOL.md",
+    "description": "Single-stream decode throughput on local hardware (llama-server + the model group's pinned probe). Rows are ranked within the same model, VRAM tier and protocol version. Protocol v1.1 counts actual completion tokens; v1.0 counted streamed chunks and is historical only. Protocol: benchmarks/inference-speed/PROTOCOL.md",
+    "protocol_version": "1.1",
+    "legacy_protocol_versions": ["1.0"],
+    "protocol_settings": {"1.1": {"token_count_method": "usage.completion_tokens"}},
     "primary_metric": "token_generation_tps",
     "metrics": [
       { "key": "token_generation_tps", "header": "tok/s" },

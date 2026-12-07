@@ -1,8 +1,12 @@
-# Protocol: inference speed (v1.0)
+# Protocol: inference speed (v1.1)
 
 Single-stream decode throughput on local hardware, measured against a running `llama-server` with the **pinned recipe** that your model group defines for your VRAM tier. MTP (multi-token-prediction) is pinned per model recipe: it remains on for Qwen3.8-27B, while the Qwen4-35B-A3B uses it off to match the supplied LM Studio setup. Every ranked run in a given model and tier uses the same setting. There are no per-contributor A/B experiments in this repo.
 
-The leaderboard ranks rows **within a VRAM tier** (rows are comparable only against other rows using the same pinned recipe). Runs with different settings are still welcome and listed under *unranked*; they still do not rank.
+The leaderboard ranks rows **within the same model, VRAM tier and protocol version** (rows are comparable only against other rows using the same pinned recipe and measurement method). Runs with different settings are still welcome and listed under *unranked*; they still do not rank.
+
+## Measurement correction (v1.1)
+
+Protocol v1.0 counted nonempty streaming response chunks as if they were individual tokens. A backend may send several tokens in one chunk, especially with speculative decoding, so this undercounted decode throughput and made different streaming behaviors incomparable. Protocol v1.1 keeps every model recipe, workload and timing window unchanged, but explicitly requests `stream_options.include_usage` and uses the server-reported `usage.completion_tokens` as the numerator. The original v1.0 files remain immutable and appear in separately labeled historical chunk/s tables; they must not be treated as corrected token/s results. Rerun the corrected probe for a v1.1 result.
 
 ## Tool
 
@@ -49,9 +53,9 @@ Your model group's `README.md` pins one complete condition per tier: model file 
 
 1. Start the server with **the exact command** of your tier row (`--parallel 1 --host 127.0.0.1 --port 8080`, no other GPU load running).
 2. Wait for "server is listening", then run the probe with **your tier's pinned preset**: `python3 <model-folder>/probe.py --preset Prompt_75_000_tkn.txt`. It does an untimed warmup, then 3 measured runs, each sending the full preset file (a large-context code + task prompt from [`test-data/`](test-data/), sized at roughly half of your pinned context) as one message with at most 400 reply tokens. Each timed run does a real full prefill because every pinned server command carries `--no-cache-prompt`, which turns llama-server's prompt cache off; without it the first request warms the cache and runs 2-3 would get a near-zero TTFT from cached KV (measured on b10582 with the pinned high-end recipe: ~5 s fresh prefill vs ~0.2 s cached for a ~15k-token prompt). A suspiciously small TTFT at the bigger tiers means the flag is missing.
-3. Per run the probe prints time-to-first-token, decode tok/s and a short answer preview; take the **OVERALL medians** into `metrics.token_generation_tps` (decode) and `metrics.ttft_s`.
+3. Per run the probe prints actual completion tokens and prompt tokens from the server usage event, streamed chunk count (diagnostic only), client time-to-first-token and decode tok/s. Decode is `usage.completion_tokens / seconds between first and last nonempty streamed content`; TTFT is measured from sending the request to the first content. The final usage-only event may have an empty `choices` array. Missing/invalid usage or insufficient streamed content to measure speed aborts the run (never fall back to counting chunks). Take the **OVERALL medians** into `metrics.token_generation_tps` (decode) and `metrics.ttft_s`; optionally record `metrics.prompt_tokens_actual` from the median actual prompt token count.
 
-One result file = one such server session + probe pass. The task is intentionally truncated at 400 reply tokens; we measure speed under realistic large-context load, not completion quality, so a partial answer in your raw output is expected. At the bigger tiers the first token can take minutes to arrive (that wait *is* the TTFT you record); do not kill the probe early. The presets and all probe parameters are part of protocol v1.0: no local edits without a version bump.
+One result file = one such server session + probe pass. The task is intentionally truncated at 400 reply tokens; we measure speed under realistic large-context load, not completion quality, so a partial answer in your raw output is expected. At the bigger tiers the first token can take minutes to arrive (that wait *is* the TTFT you record); do not kill the probe early. The presets and all probe parameters are part of protocol v1.1: no local edits without a version bump.
 
 ## Metrics (required)
 
@@ -64,7 +68,7 @@ Extra numeric metrics are allowed but not ranked on; propose them through a prot
 
 ## Required settings fields (CI-enforced)
 
-For every inference-speed v1.0 result these `settings` keys must be present. CI rejects files without them:
+For every inference-speed result these `settings` keys must be present. CI rejects files without them:
 
 | setting | meaning |
 |---|---|
@@ -72,6 +76,8 @@ For every inference-speed v1.0 result these `settings` keys must be present. CI 
 | `context_length` | context window size you ran with (the `-c` value) |
 | `kv_cache_quant` | KV cache quantization: the `--cache-type-k/v` value, e.g. `q4_0`, `f16` |
 | `mtp_enabled` | whether the MTP speculative path was active (`true` for every pinned qwen3.8-27b run) |
+
+For v1.1, additionally set `settings.token_count_method` to `"usage.completion_tokens"`. Legacy v1.0 files are exempt from this new field.
 
 Tier recipes pin additional keys on top (for `qwen3.8-27b`: `spec_draft_n_max`, `flash_attn`; for `qwen4-35b-a3b`: the MoE and memory-placement settings specified in its README). CI does not reject a file missing them, but without them the row can never be *ranked*; conformance is checked against [`config/benchmark_types.json`](../../config/benchmark_types.json).
 

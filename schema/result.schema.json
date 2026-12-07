@@ -60,7 +60,7 @@
     "protocol_version": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+$",
-      "description": "Version of the PROTOCOL.md followed for this benchmark type, e.g. 1.0."
+      "description": "Version of the PROTOCOL.md followed for this benchmark type, e.g. 1.1."
     },
     "variant": {
       "type": "object",
@@ -118,7 +118,7 @@
     },
     "settings": {
       "type": "object",
-      "description": "Runtime settings relevant to comparability. Which keys are REQUIRED per benchmark type is defined by config/benchmark_types.json (inference-speed v1.0 requires: n_gpu_layers, context_length, kv_cache_quant, mtp_enabled; ranked rows must also reproduce their VRAM tier's pinned recipe, e.g. spec_draft_n_max + flash_attn for qwen3.8-27b). Record the values you ACTUALLY ran. `prompt_tokens` (nominal prompt size of the prompt preset in tokens) is recommended for inference-speed runs.",
+      "description": "Runtime settings relevant to comparability. Which keys are REQUIRED per benchmark type is defined by config/benchmark_types.json (inference-speed requires: n_gpu_layers, context_length, kv_cache_quant, mtp_enabled; ranked rows must also reproduce their VRAM tier's pinned recipe, e.g. spec_draft_n_max + flash_attn for qwen3.8-27b). For protocol v1.1, settings.token_count_method must be usage.completion_tokens. Record the values you ACTUALLY ran. `prompt_tokens` (nominal prompt size of the prompt preset in tokens) is recommended for inference-speed runs.",
       "additionalProperties": true
     },
     "metrics": {
