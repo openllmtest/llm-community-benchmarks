@@ -131,6 +131,22 @@ _No ranked results in this tier yet._
 </tr>
 </tbody></table>
 
+#### qwen4-35b-a3b / T1 - low-end (16 GB)
+
+_No ranked results in this tier yet._
+
+#### qwen4-35b-a3b / T2 - med-end (24 GB)
+
+_No ranked results in this tier yet._
+
+#### qwen4-35b-a3b / T3 - high-end (32 GB)
+
+_No ranked results in this tier yet._
+
+#### qwen4-35b-a3b / T4 - time-traveler (>32 GB)
+
+_No ranked results in this tier yet._
+
 ### Top contributors
 
 1 pt per live result · +2 one-time for the first submission on a given GPU within a tier (VRAM pin); superseded results score no points.
