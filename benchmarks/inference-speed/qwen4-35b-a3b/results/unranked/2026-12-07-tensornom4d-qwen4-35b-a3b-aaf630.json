@@ -1,0 +1,41 @@
+{
+  "result_id": "2026-12-07-tensornom4d-qwen4-35b-a3b-aaf630",
+  "benchmark_type": "inference-speed",
+  "model_family": "qwen4-35b-a3b",
+  "contributor": "TensorNom4d",
+  "date": "2026-12-07",
+  "tool": {
+    "name": "llama-server + qwen4-35b-a3b/probe.py",
+    "version": "b13043"
+  },
+  "protocol_version": "1.0",
+  "variant": {
+    "quantization": "Q4_K_M",
+    "file": "Qwen4-35B-A3B-Q4_K_M.gguf",
+    "repo_id": "lmstudio-community/Qwen4-35B-A3B-GGUF"
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 5090 (32 GB)",
+    "vram_gb": 32
+  },
+  "settings": {
+    "n_gpu_layers": 999,
+    "context_length": 240000,
+    "kv_cache_quant": "q8_0",
+    "mtp_enabled": false,
+    "flash_attn": 1,
+    "expert_used_count": 8,
+    "n_cpu_moe": 0,
+    "engram_placement": "cpu",
+    "load_mode": "mmap",
+    "lazy_mode": "on",
+    "fit_enabled": false,
+    "prompt_tokens": 120000
+  },
+  "metrics": {
+    "token_generation_tps": 116.0,
+    "ttft_s": 18.1
+  },
+  "comment": "Qwen4 baseline: LM Studio settings, standalone llama.cpp",
+  "raw_output_file": "2026-12-07-tensornom4d-qwen4-35b-a3b-aaf630.raw.txt"
+}

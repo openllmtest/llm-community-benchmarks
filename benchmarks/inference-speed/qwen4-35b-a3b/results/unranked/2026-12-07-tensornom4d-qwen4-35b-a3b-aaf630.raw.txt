@@ -1,0 +1,54 @@
+llama-server build: version: 1.1.1-dev (build 13043, commit 6606b17dd)
+command: C:\4_Programming\1_projects\llm-community-benchmarks\tools\llama.cpp\llama-server.exe -m C:\Users\jazdz\.lmstudio\models\lmstudio-community\Qwen4-35B-A3B-GGUF\Qwen4-35B-A3B-Q4_K_M.gguf -c 240000 -ngl 999 -fa 1 --cache-type-k q8_0 --cache-type-v q8_0 --spec-type none --override-kv qwen4exp.expert_used_count=int:8 --n-cpu-moe 0 --override-tensor ^per_layer_token_embd\.weight$=CPU --load-mode mmap --lazy-mode on --fit off --no-cache-prompt --parallel 1 --host 127.0.0.1 --port 8084
+
+0.02.463.403 I srv  llama_server: initializing ...
+0.02.463.415 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.02.464.456 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.02.470.744 I srv    load_model: loading model 'C:\Users\jazdz\.lmstudio\models\lmstudio-community\Qwen4-35B-A3B-GGUF\Qwen4-35B-A3B-Q4_K_M.gguf'
+0.02.951.883 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.02.951.898 W model has unused tensor blk.40.hc_attn_up.weight (size = 1179648 bytes) -- ignoring
+0.02.951.931 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.02.952.029 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.02.952.041 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1179648 bytes) -- ignoring
+0.02.952.074 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1747200 bytes) -- ignoring
+0.02.952.214 W model has unused tensor blk.40.attn_q.weight (size = 9437184 bytes) -- ignoring
+0.02.952.246 W model has unused tensor blk.40.attn_k.weight (size = 589824 bytes) -- ignoring
+0.02.952.279 W model has unused tensor blk.40.attn_v.weight (size = 860160 bytes) -- ignoring
+0.02.952.333 W model has unused tensor blk.40.attn_output.weight (size = 4718592 bytes) -- ignoring
+0.02.952.365 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.02.952.376 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.02.952.386 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.02.952.420 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.02.952.456 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.02.952.468 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.02.952.477 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.02.952.509 W model has unused tensor blk.40.ffn_down_exps.weight (size = 220200960 bytes) -- ignoring
+0.02.952.575 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 150994944 bytes) -- ignoring
+0.02.952.609 W model has unused tensor blk.40.ffn_up_exps.weight (size = 150994944 bytes) -- ignoring
+0.02.952.644 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.02.952.678 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 589824 bytes) -- ignoring
+0.02.952.713 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 589824 bytes) -- ignoring
+0.02.952.748 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 860160 bytes) -- ignoring
+0.02.952.783 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 4718592 bytes) -- ignoring
+0.02.952.820 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.02.952.839 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.02.952.851 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.02.952.861 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1179648 bytes) -- ignoring
+0.02.952.899 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1179648 bytes) -- ignoring
+0.14.429.428 I cmn          init: llama threadpool init, n_threads = 16
+0.14.602.127 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 240128, kv_unified = 'false'
+0.14.608.639 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.14.608.684 I srv  server_run_i: model loaded
+0.14.608.808 I srv  server_on_li: listening on http://127.0.0.1:8084
+
+--- probe.py output ---
+preset: Prompt_120_000_tkn.txt (477629 chars)
+
+run 1/3 | tokens 400 | TTFT 18.3 s | decode 109.6 tok/s
+answer preview: # Code Snippet Analysis and Unit Testing ## Snippet 1 ### 1. Deep Code Analysis This snippet contains multiple Java files from a Kademlia DHT (Distributed Hash Table) implementation: - **JKademliaNode**: Main node class managing local syste ...
+run 2/3 | tokens 400 | TTFT 18.1 s | decode 116.4 tok/s
+answer preview: # Analysis and Unit Testing of Code Snippets ## Snippet 1: Kademlia DHT Node Management (Java) ### 1. Deep Code Analysis **Logical Intent:** This is a Kademlia-based Distributed Hash Table (DHT) implementation in Java. The main class `JKade ...
+run 3/3 | tokens 400 | TTFT 17.8 s | decode 116.0 tok/s
+answer preview: # Snippet 1 ## 1. Deep Code Analysis **Logical Intent:** This is the `JKademliaNode` class - the main Kademlia DHT node implementation. It manages a Kademlia distributed hash table network node, handling operations like connecting to the ne ...
+OVERALL (3 measured runs): median decode 116.0 tok/s · mean 114.0 | median TTFT 18.1 s
+Record the MEDIAN DECODE as metrics.token_generation_tps and the MEDIAN TTFT as metrics.ttft_s.

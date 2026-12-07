@@ -23,6 +23,12 @@ T1/T2 use fixed partial CPU expert offload to leave memory for the pinned long c
 - GPU expert cache disabled (`--moe-cache-mib 0`) and automatic fitting disabled (`--fit off`) so everyone runs the same placement.
 - Flash Attention on (`-fa 1`), MTP off (`--spec-type none`), one stream (`--parallel 1`), and prompt caching off (`--no-cache-prompt`). MTP is deliberately off for Qwen4, as in the initial LM Studio baseline; Qwen3.8 remains MTP-on.
 
+### Initial reference result
+
+The original LM Studio configuration (Q4_K_M, 240000 context, q8_0 KV, 8 experts) reported about 98 tok/s at 120k prompt size. On an RTX 5090, standalone llama-server b13043 produced 116.0 tok/s median decode and 18.1 s median TTFT using the **LM Studio Community** GGUF. This [result](results/unranked/2026-12-07-tensornom4d-qwen4-35b-a3b-aaf630.json) and [raw output](results/unranked/2026-12-07-tensornom4d-qwen4-35b-a3b-aaf630.raw.txt) are preserved as unranked because the final tier recipe uses Unsloth.
+
+The pinned **Unsloth UD-Q4_K_M T3 recipe** was subsequently verified on the RTX 5090 with llama-server b13043: **106.4 tok/s median decode, 18.9 s median TTFT** ([ranked result](results/high-end/2026-12-07-tensornom4d-qwen4-35b-a3b-53af25.json), [raw output](results/high-end/2026-12-07-tensornom4d-qwen4-35b-a3b-53af25.raw.txt)). T1, T2 and T4 still await measured hardware runs.
+
 Use a recent Qwen4-capable llama.cpp build (support landed in December 2026). If necessary, run `python scripts/setup.py --force-download`.
 
 ## Exact commands
