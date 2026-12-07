@@ -1,0 +1,55 @@
+{
+  "result_id": "2026-12-07-tensornom4d-qwen4-35b-a3b-eca743",
+  "benchmark_type": "inference-speed",
+  "model_family": "qwen4-35b-a3b",
+  "contributor": "TensorNom4d",
+  "date": "2026-12-07",
+  "tool": {
+    "name": "llama-server + qwen4-35b-a3b/probe.py",
+    "version": "b13043"
+  },
+  "protocol_version": "1.1",
+  "variant": {
+    "file": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+    "quantization": "UD-Q4_K_M",
+    "repo_id": "unsloth/Qwen4-35B-A3B-GGUF",
+    "shards": [
+      "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+      "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
+    ]
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 5090 (32 GB)",
+    "vram_gb": 32,
+    "cpu": "Intel Core i9-9960X",
+    "ram_gb": 128,
+    "os": "Windows 11"
+  },
+  "settings": {
+    "n_gpu_layers": 999,
+    "context_length": 240000,
+    "kv_cache_quant": "q8_0",
+    "mtp_enabled": false,
+    "flash_attn": 1,
+    "expert_used_count": 8,
+    "n_cpu_moe": 0,
+    "engram_placement": "cpu",
+    "load_mode": "mmap",
+    "lazy_mode": "on",
+    "fit_enabled": false,
+    "prompt_tokens": 120000,
+    "moe_cache_mib": 0,
+    "token_count_method": "usage.completion_tokens"
+  },
+  "metrics": {
+    "token_generation_tps": 101.4,
+    "ttft_s": 19.6,
+    "prompt_tokens_actual": 120496,
+    "native_decode_tps": 101.19,
+    "native_prefill_tps": 6159.72,
+    "peak_board_vram_mib": 30091.0,
+    "peak_nonlocal_vram_mib_decode": 162.0
+  },
+  "comment": "MTP off, 240k allocation; 120496 actual prompt tokens; PCIe 3.0 x16.",
+  "raw_output_file": "2026-12-07-tensornom4d-qwen4-35b-a3b-eca743.raw.txt"
+}

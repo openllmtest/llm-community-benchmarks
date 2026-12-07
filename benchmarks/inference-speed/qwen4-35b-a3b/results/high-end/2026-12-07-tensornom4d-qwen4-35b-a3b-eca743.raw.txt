@@ -1,0 +1,151 @@
+llama-server build: version: 1.1.1-dev (build 13043, commit 6606b17dd)
+command: C:\4_Programming\1_projects\llm-community-benchmarks\tools\llama.cpp\llama-server.exe -m C:\4_Programming\1_projects\llm-community-benchmarks\tools\models\UD-Q4_K_M\Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf -c 240000 -ngl 999 -fa 1 --cache-type-k q8_0 --cache-type-v q8_0 --spec-type none --override-kv qwen4exp.expert_used_count=int:8 --n-cpu-moe 0 --moe-cache-mib 0 --override-tensor ^per_layer_token_embd\.weight$=CPU --load-mode mmap --lazy-mode on --fit off --no-cache-prompt --parallel 1 --host 127.0.0.1 --port 18084
+
+0.00.191.781 I srv  llama_server: initializing ...
+0.00.191.797 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.192.671 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.208.979 I srv    load_model: loading model 'C:\4_Programming\1_projects\llm-community-benchmarks\tools\models\UD-Q4_K_M\Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'
+0.00.749.404 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.749.420 W model has unused tensor blk.40.hc_attn_up.weight (size = 1441792 bytes) -- ignoring
+0.00.749.451 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.00.749.541 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.749.549 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1441792 bytes) -- ignoring
+0.00.749.580 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.00.749.705 W model has unused tensor blk.40.attn_q.weight (size = 11534336 bytes) -- ignoring
+0.00.749.734 W model has unused tensor blk.40.attn_k.weight (size = 720896 bytes) -- ignoring
+0.00.749.763 W model has unused tensor blk.40.attn_v.weight (size = 720896 bytes) -- ignoring
+0.00.749.813 W model has unused tensor blk.40.attn_output.weight (size = 5767168 bytes) -- ignoring
+0.00.749.845 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.00.749.853 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.00.749.863 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.00.749.894 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.00.749.925 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.00.749.935 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.00.749.944 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.00.749.973 W model has unused tensor blk.40.ffn_down_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.750.033 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.750.066 W model has unused tensor blk.40.ffn_up_exps.weight (size = 184549376 bytes) -- ignoring
+0.00.750.099 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.00.750.132 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.750.165 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.750.197 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 720896 bytes) -- ignoring
+0.00.750.230 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 5767168 bytes) -- ignoring
+0.00.750.265 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.00.750.276 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.00.750.286 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.00.750.294 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1441792 bytes) -- ignoring
+0.00.750.327 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1441792 bytes) -- ignoring
+0.14.719.583 I cmn          init: llama threadpool init, n_threads = 16
+0.14.902.907 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 240128, kv_unified = 'false'
+0.14.908.991 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.14.909.025 I srv  server_run_i: model loaded
+0.14.909.134 I srv  server_on_li: listening on http://127.0.0.1:18084
+
+--- probe.py output ---
+preset: Prompt_120_000_tkn.txt (477629 chars)
+token count method: usage.completion_tokens
+
+run 1/3 | tokens 400 | TTFT 19.2 s | decode 102.4 tok/s | prompt_tokens 120496 | streamed_chunks 400
+answer preview: I'll analyze each snippet and complete the tasks for each one. ## Snippet 1 ### 1. Deep Code Analysis This is a Java class `JKademliaNode` from a Kademlia DHT (Distributed Hash Table) implementation. The snippet shows the beginning of a nod ...
+run 2/3 | tokens 400 | TTFT 19.7 s | decode 99.0 tok/s | prompt_tokens 120496 | streamed_chunks 400
+answer preview: # Deep Code Analysis and Unit Testing ## Snippet 1: JKademliaNode (Kademlia DHT Implementation) ### 1. Deep Code Analysis **Logical Intent:** This is the core node class for a Kademlia DHT (Distributed Hash Table) implementation. It manages ...
+run 3/3 | tokens 400 | TTFT 19.6 s | decode 101.4 tok/s | prompt_tokens 120496 | streamed_chunks 400
+answer preview: # Snippet 1 Analysis ## 1. Deep Code Analysis **Logical Intent:** This is a Kademlia DHT (Distributed Hash Table) node implementation in Java. The `JKademliaNode` class is the main node on the network that manages routing, content storage/r ...
+OVERALL (3 measured runs): median decode 101.4 tok/s · mean 101.0 | median TTFT 19.6 s
+actual prompt token count (median): 120496
+
+Record the MEDIAN DECODE as metrics.token_generation_tps and the MEDIAN TTFT as metrics.ttft_s.
+
+--- Diagnostic telemetry (actual measured values) ---
+{
+  "token_generation_tps": 101.4,
+  "ttft_s": 19.6,
+  "prompt_tokens_actual": 120496,
+  "native_decode_tps_median": 101.19,
+  "native_prefill_tps_median": 6159.72,
+  "chunks_median": 400,
+  "completion_tokens_median": 400,
+  "board_used_mib_peak": 30091.0,
+  "board_free_mib_min": 2097.0,
+  "decode_board_used_mib_peak": 30075.0,
+  "decode_board_free_mib_min": 2113.0,
+  "process_dedicated_mib_peak": 26470.01,
+  "process_shared_mib_peak": 1795.87,
+  "process_nonlocal_mib_peak": 162.0,
+  "decode_process_shared_mib_peak": 162.0,
+  "decode_process_nonlocal_mib_peak": 162.0,
+  "decode_gpu_util_median": 86.0,
+  "decode_graphics_mhz_median": 2812.0,
+  "decode_memory_mhz_median": 14001.0,
+  "decode_power_w_median": 416.51,
+  "decode_temp_c_max": 70.12,
+  "decode_pcie_gen_median": 3.0,
+  "gpu_samples": 27,
+  "wddm_samples": 24
+}
+--- Server-reported usage/timings per measured run ---
+[
+  {
+    "usage": {
+      "completion_tokens": 400,
+      "prompt_tokens": 120496,
+      "total_tokens": 120896,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 120496,
+      "prompt_ms": 19071.731,
+      "prompt_per_token_ms": 0.15827688056035055,
+      "prompt_per_second": 6318.042132620264,
+      "predicted_n": 400,
+      "predicted_ms": 3905.846,
+      "predicted_per_token_ms": 9.789087719298246,
+      "predicted_per_second": 102.15456523375474
+    }
+  },
+  {
+    "usage": {
+      "completion_tokens": 400,
+      "prompt_tokens": 120496,
+      "total_tokens": 120896,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 120496,
+      "prompt_ms": 19577.738,
+      "prompt_per_token_ms": 0.16247624817421327,
+      "prompt_per_second": 6154.745762763809,
+      "predicted_n": 400,
+      "predicted_ms": 4039.862,
+      "predicted_per_token_ms": 10.124967418546365,
+      "predicted_per_second": 98.76574991918041
+    }
+  },
+  {
+    "usage": {
+      "completion_tokens": 400,
+      "prompt_tokens": 120496,
+      "total_tokens": 120896,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 120496,
+      "prompt_ms": 19561.913,
+      "prompt_per_token_ms": 0.1623449160138096,
+      "prompt_per_second": 6159.724767204516,
+      "predicted_n": 400,
+      "predicted_ms": 3943.022,
+      "predicted_per_token_ms": 9.882260651629073,
+      "predicted_per_second": 101.19142119927304
+    }
+  }
+]
