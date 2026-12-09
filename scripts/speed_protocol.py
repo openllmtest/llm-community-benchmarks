@@ -47,6 +47,7 @@ def validate(data, workloads, hashes=None):
     for key in ("engine", "speculation", "kv_cache_quant"):
         require(nonempty(s.get(key)), f"settings.{key} must describe the actual configuration")
     require(type(s.get('thinking_enabled')) is bool, 'settings.thinking_enabled must record actual thinking mode')
+    require(nonempty(t.get("name")), "tool.name must identify the actual engine/probe")
     require(nonempty(t.get("version")), "tool.version must identify the actual engine build")
     for key in ("quantization", "repo_id", "file"):
         require(nonempty(v.get(key)), f"variant.{key} is required")

@@ -85,6 +85,11 @@ def fmt_num(v):
     return ("%g" % v) if is_rankable(v) else ""
 
 
+def speed_cell(v):
+    """Display throughput to at most two decimal places; raw evidence is unchanged."""
+    return f"{v:.2f}".rstrip("0").rstrip(".") if is_rankable(v) and math.isfinite(v) else ""
+
+
 def hardware_cell(h):
     gpu = h.get("gpu") or ""
     if gpu:
@@ -349,7 +354,7 @@ def peak_decode_cell(e):
     if d.get('protocol_version') == '1.2':
         rates = [r.get('decode_tps') for r in d.get('measurements', [])]
         if len(rates) == 3 and all(is_rankable(v) and math.isfinite(v) and v > 0 for v in rates):
-            return fmt_num(round(max(rates), 3))
+            return speed_cell(max(rates))
     elif d.get('protocol_version') == '1.1' and '_dir' in e:
         # v1.1 saved the three actual-token rates in the companion transcript.
         raw = d.get('raw_output_file')
@@ -364,7 +369,7 @@ def peak_decode_cell(e):
             rates = [float(m[2]) for m in matches]
             median = d.get('metrics', {}).get('token_generation_tps')
             if is_rankable(median) and math.isclose(statistics.median(rates), median, abs_tol=0.05, rel_tol=0):
-                return fmt_num(max(rates))
+                return speed_cell(max(rates))
     return ''
 
 
@@ -389,7 +394,7 @@ def stack_rows(entries, cfg):
         if estimate is None and is_rankable(p) and is_rankable(ttft) and ttft>0:estimate=p/ttft
         spec=s.get('speculation') or s.get('speculative_algorithm') or ('mtp' if s.get('mtp_enabled') is True else 'off' if s.get('mtp_enabled') is False else 'unknown')
         decode=m.get('token_generation_tps'); output=m.get('completion_tokens_actual'); comment=d.get('comment','') or ''
-        values=[d.get('model_family',''),fmt_num(estimate),fmt_num(decode),peak_decode_cell(e),gpu,mem,engine,t.get('version','unknown'),h.get('driver','unknown'),v.get('quantization','unknown'),workload,fmt_num(p),ctx_cell(d),kv_cell(d),spec,fmt_num(ttft),fmt_num(output),d.get('contributor','?'),d.get('date',''),d.get('protocol_version',''),flat_setting_cell(s.get('thinking_enabled',False if d.get('protocol_version')=='1.1' else None)),comment]
+        values=[d.get('model_family',''),speed_cell(estimate),speed_cell(decode),peak_decode_cell(e),gpu,mem,engine,t.get('version','unknown'),h.get('driver','unknown'),v.get('quantization','unknown'),workload,fmt_num(p),ctx_cell(d),kv_cell(d),spec,fmt_num(ttft),fmt_num(output),d.get('contributor','?'),d.get('date',''),d.get('protocol_version',''),flat_setting_cell(s.get('thinking_enabled',False if d.get('protocol_version')=='1.1' else None)),comment]
         values=['no-data' if value is None or str(value).strip().lower() in ('','unknown') else value for value in values]
         # Unit-test records need not have an on-disk path.
         path=result_rel_path(e) if '_dir' in e else ''

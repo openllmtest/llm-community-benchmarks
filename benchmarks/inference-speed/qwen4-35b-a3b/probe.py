@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixed decode-speed probe for llama-server (inference speed protocol v1.1).
+"""ARCHIVED v1.1 llama-server probe; new submissions use scripts/run_benchmark.py.
 
 The workload is a REAL large-context task, not a small chat question: your
 tier's pinned preset file from test-data/ (code snippets + tasks at the end,
@@ -142,9 +142,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--preset", required=True,
                     help="your tier's pinned preset file name from test-data/ (or a path)")
-    ap.add_argument("url", nargs="?", default="http://127.0.0.1:8080",
-                    help="llama-server base url (default http://127.0.0.1:8080)")
+    ap.add_argument("url", nargs="?", help="explicit isolated llama-server URL (legacy only)")
+    ap.add_argument("--legacy", action="store_true", help="intentionally reproduce archived v1.1; not for new submissions")
+    ap.add_argument("--confirm-isolated", action="store_true", help="confirm no shared traffic and no prompt-cache reuse")
     args = ap.parse_args()
+    if not (args.legacy and args.confirm_isolated and args.url):
+        ap.error("Archived probe: use scripts/run_benchmark.py for v1.2. Legacy reproduction requires --legacy, --confirm-isolated and an explicit URL.")
 
     preset_path = resolve_preset(args.preset)
     if not os.path.isfile(preset_path):

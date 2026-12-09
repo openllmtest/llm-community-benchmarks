@@ -3,8 +3,9 @@
 No inference engine or model download is required by the protocol.
 """
 import argparse
+import hashlib
+import tempfile
 import json
-import math
 import os
 import platform
 import re
@@ -21,9 +22,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS_DIR = os.path.join(ROOT, "tools")
 LLAMA_DIR = os.path.join(TOOLS_DIR, "llama.cpp")
-MODELS_DIR = os.path.join(TOOLS_DIR, "models")
 CONFIG_PATH = os.path.join(ROOT, "config", "benchmark_types.json")
-TYPE_KEY = "inference-speed"  # single benchmark type in this repo (see config/)
 # llama.cpp marks its build tags (bNNNN) as *pre-releases*, so GitHub's
 # /releases/latest endpoint returns a stub tag without binaries - scan the
 # recent release list and pick the newest one that has usable assets.
@@ -74,64 +73,6 @@ def nvidia_smi_path():
     return None
 
 
-def snap_vram_gb(gb):
-    """Snap a framebuffer total up to the card's marketed VRAM class.
-
-    nvidia-smi reports slightly less than nominal (driver reserve) - e.g. an
-    'RTX 5090 (32 GB)' shows ~31.9 GB, which would miss its pinned tier entirely.
-    Snap up to the next whole GB when within 0.75 GB; other values pass through."""
-    ceiling = int(math.ceil(gb))
-    if ceiling - gb <= 0.75:  # includes exact integers (no change)
-        return ceiling
-    return round(gb, 1)
-
-
-def gpu_summary():
-    """List of 'NAME (NN GB)' strings from nvidia-smi, or None if not usable."""
-    smi = nvidia_smi_path()
-    if not smi:
-        return None
-    try:
-        out = subprocess.run(
-            [smi, "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, timeout=30).stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        return None
-    gpus = []
-    for line in out.splitlines():
-        bits = [b.strip() for b in line.split(",")]
-        if len(bits) >= 2 and bits[1].isdigit():
-            gpus.append("%s (%g GB)" % (bits[0], snap_vram_gb(int(bits[1]) / 1024.0)))
-    return gpus or None
-
-
-# ----------------------------------------------------- llama.cpp discovery ---
-
-def find_existing_server():
-    """(path, version) of a usable llama-server: PATH first, then tools/."""
-    candidates = [shutil.which("llama-server"), shutil.which(SERVER_BIN)]
-    if os.path.isdir(LLAMA_DIR):
-        for dirpath, _d, files in os.walk(LLAMA_DIR):
-            if SERVER_BIN in files:
-                candidates.append(os.path.join(dirpath, SERVER_BIN))
-    for cand in candidates:
-        if cand and os.path.isfile(cand):
-            return cand, server_version(cand)
-    return None, None
-
-
-def server_version(path):
-    try:
-        out = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=30)
-        text = (out.stdout or "") + (out.stderr or "")
-        for line in text.splitlines():
-            if "version" in line.lower() or any(c.isdigit() for c in line[:20]):
-                return line.strip().split("\n")[0][:100]
-    except (OSError, subprocess.SubprocessError):
-        pass
-    return "unknown version"
-
-
 # ------------------------------------------------------- release download ----
 
 def http_get_json(url):
@@ -163,74 +104,79 @@ def _match_version(name, pattern):
     return tuple(int(p) for p in m.group(1).split("."))
 
 
-def pick_assets(releases, want_cuda):
-    """Best (assets, release_tag, all_names) across recent releases.
+def pick_assets(releases, backend, cuda_version=None, max_cuda=None, system=None, machine=None):
+    """Find a matching OS/architecture/backend, including exact CUDA runtime pairs.
 
-    Windows + CUDA ships each build as TWO archives that belong together - the
-    build itself plus a CUDA-runtime pack so no local toolkit is needed:
-      llama-bNNN-bin-win-cuda-<ver>-x64.zip   build (llama-server.exe, ggml*.dll)
-      cudart-llama-bin-win-cuda-<ver>-x64.zip runtime DLLs (cublas/cublasLt/cudart)
-    Both are returned when present. Other platforms use one archive each:
-      llama-bNNN-bin-win-cpu-x64.zip / bin-ubuntu-{x64,arm64}.tar.gz /
-      bin-macos-{arm64,x64}.tar.gz (Metal). The flavour must match what was
-    asked - a wrong CUDA/CPU asset is never silently substituted. Among matches
-    the newest b-tag wins."""
-    arch = "x64" if platform.machine() in ("AMD64", "x86_64") else "arm64"
-    cv = r"\d+(?:\.\d+)?"
-    if IS_WIN and want_cuda:
-        main_pats = [r"^llama-b\d+-bin-win-cuda-(%s)-%s\.zip$" % (cv, arch)]
-        comp_pat = r"^cudart-llama-bin-win-cuda-(%s)-%s\.zip$" % (cv, arch)
-    elif IS_WIN:
-        main_pats = [r"^llama-b\d+-bin-win-cpu-%s\.zip$" % arch]
-        comp_pat = None
-    elif sys.platform == "darwin":  # machine() is 'arm64' / 'x86_64'; assets say x64/arm64
-        main_pats = [r"^llama-b\d+-bin-macos-(%s)\.tar\.gz$" % arch]
-        comp_pat = None
-    elif sys.platform.startswith("linux"):
-        main_pats = [r"^llama-b\d+-bin-ubuntu-%s\.tar\.gz$" % arch,
-                     r"^llama-b\d+-bin-linux-%s\.tar\.gz$" % arch]
-        comp_pat = None
+    Never fall back to CPU or a mismatched CUDA archive. Unknown platforms and
+    future naming schemes require a manual upstream installation.
+    """
+    system = system or platform.system()
+    arch = {"amd64": "x64", "x86_64": "x64", "aarch64": "arm64", "arm64": "arm64"}.get((machine or platform.machine()).lower())
+    all_names = sorted({a["name"] for r in releases for a in r.get("assets", []) if a.get("name")})
+    if not arch:
+        return None, None, all_names
+    cv = r"(\d+(?:\.\d+)?)"
+    if system == "Windows":
+        host, ext = "win", r"\.zip"
+    elif system == "Linux":
+        host, ext = "ubuntu", r"\.tar\.gz"
+    elif system == "Darwin" and backend == "metal":
+        host, ext = "macos", r"\.tar\.gz"
     else:
-        return None, None, []  # no known prebuilt naming for this platform
+        return None, None, all_names
+    if backend == "cuda" and system in ("Windows", "Linux"):
+        main = rf"^llama-b\d+-bin-{host}-cuda-{cv}-{arch}{ext}$"
+        companion = rf"^cudart-llama(?:-b\d+)?-bin-{host}-cuda-{cv}-{arch}{ext}$"
+    elif backend in ("cpu", "vulkan") and system in ("Windows", "Linux"):
+        flavor = "-(?:cpu-)?" if backend == "cpu" and system == "Linux" else "-" + backend + "-"
+        main = rf"^llama-b\d+-bin-{host}{flavor}{arch}{ext}$"
+        # Older Linux builds used linux-x64 rather than ubuntu-x64.
+        if backend == "cpu" and system == "Linux":
+            main = main.replace("-ubuntu", "-(?:ubuntu|linux)")
+        companion = None
+    elif backend == "metal" and system == "Darwin":
+        main = rf"^llama-b\d+-bin-macos-(?:metal-)?{arch}{ext}$"
+        companion = None
+    else:
+        return None, None, all_names
 
-    best_key, best_asset, best_rel = None, None, None
-    all_names = set()
-    for rel in releases:
-        bnum = _build_number(rel.get("tag_name"))
-        for asset in rel.get("assets", []):
-            name = asset.get("name")
-            if not name:
+    wanted = tuple(map(int, cuda_version.split("."))) if cuda_version else ()
+    candidates = []
+    for release in releases:
+        tag = release.get("tag_name")
+        build = _build_number(tag)
+        if build < 0:
+            continue
+        assets = release.get("assets", [])
+        for asset in assets:
+            name = asset.get("name", "")
+            ver = _match_version(name, main)
+            if ver is None or (wanted and ver[:len(wanted)] != wanted) or (max_cuda and ver > max_cuda):
                 continue
-            all_names.add(name)
-            for pat in main_pats:
-                ver = _match_version(name, pat)
-                if ver is None:
+            bundle = [asset]
+            if companion:
+                runtime = next((a for a in assets if _match_version(a.get("name", ""), companion) == ver), None)
+                if runtime is None:
                     continue
-                key = (bnum, ver)
-                if best_key is None or key > best_key:
-                    best_key, best_asset, best_rel = key, asset, rel
-    if best_asset is None:
-        return None, None, sorted(all_names)[:40]
+                bundle.append(runtime)
+            candidates.append(((build, ver), bundle, tag))
+    if not candidates:
+        return None, None, all_names
+    _, assets, tag = max(candidates, key=lambda c: c[0])
+    return assets, tag, all_names
 
-    assets = [best_asset]
-    if comp_pat and best_rel is not None:
-        main_ver = ()
-        for pat in main_pats:
-            v = _match_version(best_asset["name"], pat)
-            if v is not None:
-                main_ver = v
-                break
-        companions = []
-        for asset in best_rel.get("assets", []):
-            cver = _match_version(asset.get("name") or "", comp_pat)
-            if cver is not None:
-                companions.append((cver, asset))
-        companion = next((a for v, a in companions if v == main_ver), None)
-        if companion is None and companions:
-            companion = max(companions)[1]  # closest CUDA version within this release
-        if companion is not None:
-            assets.append(companion)
-    return assets, (best_rel or {}).get("tag_name"), sorted(all_names)[:40]
+
+def driver_cuda_version():
+    """Highest CUDA runtime version advertised by the installed NVIDIA driver."""
+    smi = nvidia_smi_path()
+    if not smi:
+        return None
+    try:
+        out = subprocess.run([smi], capture_output=True, text=True, timeout=15, check=True).stdout
+        match = re.search(r"CUDA Version:\s*(\d+)\.(\d+)", out)
+        return tuple(map(int, match.groups())) if match else None
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 def download_with_progress(url, dest):
@@ -245,7 +191,9 @@ def download_with_progress(url, dest):
         try:
             with urllib.request.urlopen(req, timeout=120) as resp:
                 resumed = resp.status == 206 and have > 0
-                total = int(resp.headers.get("Content-Length", 0)) + (have if resumed else 0)
+                if not resumed:
+                    have = 0
+                total = int(resp.headers.get("Content-Length", 0)) + have
                 t0 = time.time()
                 with open(part, "ab" if resumed else "wb") as fh:
                     while True:
@@ -261,6 +209,8 @@ def download_with_progress(url, dest):
                                              % (have >> 20, total >> 20,
                                                 min(99, have * 100 // max(total, 1)), rate))
                             sys.stdout.flush()
+            if total and have != total:
+                raise OSError("incomplete download")
             print("\r  downloaded %d MB%s" % (have >> 20, " (resumed)" if resumed else "") + " " * 24)
             os.replace(part, dest)
             return
@@ -272,85 +222,125 @@ def download_with_progress(url, dest):
             time.sleep(5 * attempt)
 
 
-def extract_release(archive_path):
+def verify_archive(path, asset):
+    """Verify release-provided size and SHA-256 when published."""
+    size = asset.get("size")
+    if size is not None and os.path.getsize(path) != size:
+        raise RuntimeError("Downloaded archive has the wrong size")
+    digest = asset.get("digest") or ""
+    if digest.startswith("sha256:"):
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for block in iter(lambda: f.read(1 << 20), b""):
+                h.update(block)
+        if h.hexdigest() != digest[7:].lower():
+            raise RuntimeError("Downloaded archive failed SHA-256 verification")
+
+
+def extract_release(archive_path, destination):
     if archive_path.endswith(".zip"):
         with zipfile.ZipFile(archive_path) as zf:
-            zf.extractall(LLAMA_DIR)
+            base = os.path.realpath(destination)
+            for member in zf.infolist():
+                name = member.filename.replace("\\", "/")
+                target = os.path.realpath(os.path.join(base, name))
+                if os.path.commonpath([base, target]) != base or ":" in name:
+                    raise RuntimeError("Unsafe path in release archive")
+            zf.extractall(destination)
     else:
         with tarfile.open(archive_path) as tf:
-            tf.extractall(LLAMA_DIR)
+            if hasattr(tarfile, "data_filter"):
+                tf.extractall(destination, filter="data")
+            else:
+                # Older Python versions: conservative extraction without links.
+                base = os.path.realpath(destination)
+                for member in tf.getmembers():
+                    target = os.path.realpath(os.path.join(base, member.name))
+                    if os.path.commonpath([base, target]) != base or not (member.isfile() or member.isdir()):
+                        raise RuntimeError("Unsafe archive member; use a current Python or manual installation")
+                tf.extractall(destination)
 
 
-def install_llama_cpp(force, build_choice):
-    step("llama.cpp (llama-server)")
-    detected = gpu_summary()
-    if build_choice == "auto":
-        want_cuda = detected is not None
-    else:
-        want_cuda = build_choice == "cuda"
-    if build_choice != "auto":
-        print("--build %s selected -> %s build" % (build_choice, "CUDA" if want_cuda else "CPU"))
-    elif detected:
-        print("NVIDIA GPU(s) detected via nvidia-smi: %s -> CUDA build" % ", ".join(detected))
-    else:
-        print("no NVIDIA driver detected via nvidia-smi -> CPU build (override with --build cuda)")
+def server_in(directory):
+    for root, _, files in os.walk(directory):
+        if SERVER_BIN in files:
+            return os.path.join(root, SERVER_BIN)
+    return None
 
-    if not force:
-        path, ver = find_existing_server()
-        if path:
-            print("llama-server already available: %s (%s)" % (path, ver))
-            return True
 
+def install_llama_cpp(force, build_choice, cuda_version=None, plan=False):
+    step("Optional llama.cpp installer")
+    backend = build_choice
+    detected_cuda = driver_cuda_version() if backend in ("auto", "cuda") and sys.platform != "darwin" else None
+    if backend == "auto":
+        if sys.platform == "darwin":
+            backend = "metal"
+        elif detected_cuda or cuda_version:
+            backend = "cuda"
+        else:
+            print("No NVIDIA driver found. Choose --build vulkan or --build cpu explicitly, or use your own engine.")
+            return False
+    max_cuda = detected_cuda if backend == "cuda" else None
+    if backend == "cuda" and not max_cuda and not cuda_version:
+        print("CUDA driver capability is unknown; specify --cuda-version (from your driver), or install manually.")
+        return False
+    if cuda_version and backend != "cuda":
+        print("--cuda-version is only valid with a CUDA build.")
+        return False
+    print("Requested backend:", backend, "| platform:", platform.system(), platform.machine())
     try:
         releases = http_get_json(GITHUB_API_RELEASES)
     except RuntimeError as exc:
-        print("error: %s" % exc)
-        print("Manual fallback: download a prebuilt from https://github.com/ggml-org/llama.cpp/releases,")
-        print("put the binary on PATH (or under tools/llama.cpp/) and re-run this script.")
+        print("error:", exc)
+        return False
+    assets, tag, _names = pick_assets(releases, backend, cuda_version, max_cuda)
+    if not assets:
+        print("No compatible complete release bundle found. No CPU/other backend fallback.")
+        print("Choose a compatible build from https://github.com/ggml-org/llama.cpp/releases or use your existing engine.")
         return False
 
-    assets, tag, all_names = pick_assets(releases, want_cuda)
-    if assets is None:
-        kind = "CUDA" if want_cuda else "CPU"
-        print("error: no prebuilt %s asset for this platform in recent releases." % kind)
-        if sys.platform == "darwin":
-            print("hint (macOS): 'brew install llama.cpp' also works - or pick a matching")
-            print("      macos-{arm64,x64}.tar.gz manually and put the binary on PATH, then re-run.")
-        elif platform.machine() in ("aarch64", "arm64"):
-            print("hint (ARM64 - e.g. NVIDIA DGX Spark): recent releases ship an 'ubuntu-arm64'")
-            print("      tarball; if none matched, the naming changed again - pick manually from")
-            print("      https://github.com/ggml-org/llama.cpp/releases, or build from source with")
-            print("      CUDA support (GB10 needs a recent enough CUDA toolkit). Re-run after.")
-        else:
-            print("available assets:")
-            for n in all_names[:40]:
-                print("  - " + n)
-            print("Pick one manually from https://github.com/ggml-org/llama.cpp/releases,")
-            print("put the binary on PATH (or under tools/llama.cpp/) and re-run this script.")
-        return False
-
-    os.makedirs(LLAMA_DIR, exist_ok=True)
     for asset in assets:
-        name = asset["name"]
-        size_mb = int(asset.get("size", 0)) >> 20
-        print("%s | %s (%d MB)" % (tag or "?", name, size_mb))
-        archive_path = os.path.join(TOOLS_DIR, name)
-        try:
-            download_with_progress(asset["browser_download_url"], archive_path)
-            extract_release(archive_path)
-            if os.path.isfile(archive_path):
-                os.remove(archive_path)
-        except (RuntimeError, OSError, zipfile.BadZipFile, tarfile.TarError) as exc:
-            print("\nerror: %s" % exc)
-            print("Partial files (if any) are kept under tools/ for a resumed re-run.")
-            return False
+        print(tag, "|", asset["name"], "(%d MB)" % (int(asset.get("size", 0)) >> 20))
+    if plan:
+        print("Plan only: no artifacts downloaded or installed.")
+        return True
 
-    path, ver = find_existing_server()
-    if not path:
-        print("error: extraction finished but llama-server was not found under tools/llama.cpp/")
+    # Keep each build/backend isolated. Do not overwrite PATH binaries or an
+    # existing server, even when --force-download is requested.
+    prefix = assets[0]["name"].replace(".tar.gz", "").replace(".zip", "")
+    os.makedirs(LLAMA_DIR, exist_ok=True)
+    if not force:
+        for name in sorted(os.listdir(LLAMA_DIR)):
+            directory = os.path.join(LLAMA_DIR, name)
+            if name.startswith(prefix + "-") and os.path.isfile(os.path.join(directory, ".installed")):
+                path = server_in(directory)
+                if path:
+                    print("Matching build already installed:", path)
+                    return True
+    destination = tempfile.mkdtemp(prefix=prefix + "-", dir=LLAMA_DIR)
+    try:
+        for asset in assets:
+            # Release names were matched against strict platform/arch patterns.
+            archive_path = os.path.join(TOOLS_DIR, asset["name"])
+            if not force and os.path.isfile(archive_path):
+                verify_archive(archive_path, asset)
+            else:
+                download_with_progress(asset["browser_download_url"], archive_path)
+                verify_archive(archive_path, asset)
+            extract_release(archive_path, destination)
+            os.remove(archive_path)
+        path = server_in(destination)
+        if not path:
+            raise RuntimeError("llama-server not found in the new release directory")
+        with open(os.path.join(destination, ".installed"), "w", encoding="utf8") as f:
+            f.write(tag + "\n")
+        print("Installed:", path)
+        print("No server started. Configure it separately if you choose to use this engine.")
+        return True
+    except (RuntimeError, OSError, ValueError, zipfile.BadZipFile, tarfile.TarError) as exc:
+        print("Installation failed:", exc)
+        print("Existing installs left untouched. Partial files are under tools/.")
         return False
-    print("installed: %s (%s)" % (path, ver))
-    return True
 
 
 # ------------------------------------------------------------ repo sanity ----
@@ -363,8 +353,10 @@ def check_presets():
         return False
     import speed_protocol
     with open(CONFIG_PATH,encoding='utf8') as fh:
-        hashes=json.load(fh)['inference-speed']['workload_hashes']
-    files = sorted(hashes)
+        config=json.load(fh)['inference-speed']
+    hashes=config['workload_hashes']
+    workloads=config['workloads']
+    files = sorted(hashes, key=lambda name: workloads[name])
     if not files:
         print("warning: no Prompt_*_tkn.txt presets found under test-data/.")
         return False
@@ -374,7 +366,7 @@ def check_presets():
             print('error: missing or modified shared workload:',n);return False
         size = os.path.getsize(path)
         shown = "%d MB" % (size >> 20) if size >= (1 << 20) else "%d KB" % (size >> 10)
-        print("  %s (%s)" % (n, shown))
+        print("  %s (%s; %s nominal tokens)" % (n, shown, format(workloads[n], ",")))
     print("%d preset(s) present - ok" % len(files))
     return True
 
@@ -385,16 +377,22 @@ def main(argv=None):
     _safe_streams()
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--install-llama-cpp", action="store_true", help="optional llama.cpp installer; not required for benchmarks")
-    ap.add_argument("--build", choices=["auto", "cuda", "cpu"], default="auto",
-                    help="llama.cpp build to install (default: auto - CUDA if nvidia-smi is present)")
+    ap.add_argument("--build", choices=["auto", "cuda", "vulkan", "cpu", "metal"], default="auto",
+                    help="optional llama.cpp backend (auto: NVIDIA CUDA or macOS Metal; otherwise select explicitly)")
+    ap.add_argument("--cuda-version", help="restrict CUDA major or major.minor; never exceed detected driver capability")
+    ap.add_argument("--plan", action="store_true", help="with --install-llama-cpp, resolve matching build without downloading")
     ap.add_argument("--force-download", action="store_true",
-                    help="download a fresh release even if llama-server is already available")
+                    help="install a fresh copy in a separate release directory")
     args = ap.parse_args(argv)
+    if args.cuda_version and not re.fullmatch(r"\d+(?:\.\d+)?", args.cuda_version):
+        ap.error("--cuda-version must be a major or major.minor number")
+    if not args.install_llama_cpp and (args.force_download or args.plan or args.cuda_version or args.build != "auto"):
+        ap.error("installer options require --install-llama-cpp")
 
     print("llm-community-benchmarks setup (repo root: %s)" % ROOT)
     ok_python = check_python()
-    ok_llama = install_llama_cpp(args.force_download, args.build) if args.install_llama_cpp else True
-    ok_presets = check_presets()
+    ok_presets = check_presets() if ok_python else False
+    ok_llama = install_llama_cpp(args.force_download, args.build, args.cuda_version, args.plan) if args.install_llama_cpp and ok_presets else not args.install_llama_cpp
 
 
     print()

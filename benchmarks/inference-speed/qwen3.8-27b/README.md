@@ -4,4 +4,4 @@ Use any compatible engine and quantization under [v1.2](../PROTOCOL.md), such as
 
 There are no hardware tiers or pinned MTP/quant settings. Historical tier folders remain immutable, and new results go directly into `results/`. Compare against the same base model and workload, not the MoE Qwen4 model as though they were identical.
 
-The model-folder `probe.py` is retained for v1.1 provenance; use the common `scripts/run_benchmark.py` for new submissions.
+The model-folder `probe.py` is archived for v1.1 provenance and guarded against accidental execution; use the common `scripts/run_benchmark.py` for new submissions.

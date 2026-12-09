@@ -1,17 +1,20 @@
 name: results-ci
 
 on:
-  # Wake up when a change can alter validation or the board. Docs-only PRs
-  # (PROTOCOL.md, model READMEs, probe, test-data) stay quiet.
+  # Check changes to results, the engine-neutral protocol and tooling.
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
       - "benchmarks/**/results/**"     # a result JSON or raw log
       - "benchmarks/**/examples/**"    # example results are validated too
-      - "config/*.json"  # tiers, recipes and presets change what ranks
+      - "config/*.json"  # workload and protocol configuration
       - "benchmarks/inference-speed/test-data/**"
       - "LEADERBOARD.md"
       - "LEADERBOARD.html"
+      - "README.md"
+      - "benchmarks/inference-speed/PROTOCOL.md"
+      - "benchmarks/inference-speed/metadata.example.json"
+      - "benchmarks/inference-speed/*/probe.py"
       - "schema/result.schema.json"    # schema rules
       - "scripts/**"                   # validator / leaderboard generator
       - ".github/workflows/ci.yml"     # this workflow
@@ -24,13 +27,16 @@ on:
       - "benchmarks/inference-speed/test-data/**"
       - "LEADERBOARD.md"
       - "LEADERBOARD.html"
+      - "README.md"
+      - "benchmarks/inference-speed/PROTOCOL.md"
+      - "benchmarks/inference-speed/metadata.example.json"
+      - "benchmarks/inference-speed/*/probe.py"
       - "schema/result.schema.json"
       - "scripts/**"
       - ".github/workflows/ci.yml"
 
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
   group: results-ci-${{ github.workflow }}-${{ github.ref }}
@@ -42,7 +48,14 @@ jobs:
   # (so a recipe/script/schema change cannot land while breaking existing files).
   # Pushes to main/master: full re-validation only.
   validate:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
         with:
@@ -66,6 +79,7 @@ jobs:
       - name: Validate all results
         run: |
           set -e
+          python scripts/setup.py
           python scripts/validate_results.py --root .
           python scripts/test_benchmark_config.py
 
@@ -75,6 +89,9 @@ jobs:
   preview-leaderboard:
     needs: validate
     if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -87,17 +104,21 @@ jobs:
         id: gen
         run: |
           set -e
-          python scripts/generate_leaderboard.py --root . -o /tmp/leaderboard-preview.md \
-            || echo "_Leaderboard preview could not be generated._" > /tmp/leaderboard-preview.md
+          python scripts/generate_leaderboard.py --root . -o /tmp/leaderboard-preview.md
 
+      - name: Publish preview in job summary
+        run: cat /tmp/leaderboard-preview.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Fork PRs have a read-only token. Their preview is in the job summary.
       - name: Post / update preview comment
-        if: steps.gen.concluded == 'success'
+        if: steps.gen.conclusion == 'success' && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
         uses: actions/github-script@v8
         with:
           script: |
             const fs = require('fs');
             const body = fs.readFileSync('/tmp/leaderboard-preview.md', 'utf8');
-            const marker = '<!-- leaderboard-preview:${{ github.ref_name }} -->';
+            const marker = '<!-- leaderboard-preview:' + context.issue.number + ' -->';
             const header = [
               '## 📊 Leaderboard preview (includes your unmerged run)',
               '',
@@ -107,11 +128,11 @@ jobs:
               '',
             ].join('\n');
 
-            const { data: comments } = await github.rest.issues.listComments({
+            const comments = await github.paginate(github.rest.issues.listComments, {
               ...context.repo,
               issue_number: context.issue.number,
             });
-            const existing = comments.find(c => c.body && c.body.includes(marker));
+            const existing = comments.find(c => c.user?.type === 'Bot' && c.body && c.body.includes(marker));
             if (existing) {
               await github.rest.issues.updateComment({
                 ...context.repo,
@@ -151,6 +172,8 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           set -e
+          # Generate from the latest branch, not a potentially stale snapshot.
+          git pull --ff-only origin "$BRANCH"
           # Re-validate fully before publishing, then regenerate.
           python scripts/validate_results.py --root .
           python scripts/generate_leaderboard.py --root .
@@ -165,5 +188,4 @@ jobs:
 
           git add LEADERBOARD.md LEADERBOARD.html README.md
           git commit -m "chore: regenerate leaderboard + README section (push ${{ github.sha }} by @${{ github.actor }})"
-          git pull --rebase origin "$BRANCH" || echo "rebase no-op/failed, continuing with local state"
           git push origin "HEAD:$BRANCH"

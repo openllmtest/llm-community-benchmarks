@@ -8,11 +8,16 @@ import shutil
 import tempfile
 import unittest
 from unittest import mock
+import subprocess
+import sys
+import zipfile
+import hashlib
 
 import generate_leaderboard as board
 import run_benchmark as runner
 import speed_protocol as protocol
 import validate_results as validator
+import setup as installer
 
 ROOT=Path(__file__).resolve().parents[1]
 CFG=board.load_config(str(ROOT))['inference-speed']
@@ -89,13 +94,31 @@ class ProbeTests(unittest.TestCase):
     def test_warmup_allows_single_event(self):
         r,_,_=runner.stream_chat('http://unused/v1','m','warm up',40,opener=mock.Mock(return_value=self.sse([{'choices':[{'delta':{'content':'ok'}}]}])),clock=mock.Mock(side_effect=[0.,1.]),measured=False);self.assertIsNone(r)
     def test_runner_requires_explicit_isolation_before_network(self):
-        a=argparse.Namespace(metadata=str(ROOT/'benchmarks/inference-speed/metadata.example.json'),preset=PRESET,confirm_isolated=False)
-        with mock.patch.object(runner,'stream_chat') as probe:
-            self.assertRaisesRegex(ValueError,'confirm-isolated',runner.run,a);probe.assert_not_called()
+        with tempfile.TemporaryDirectory() as tmp:
+            metadata=Path(tmp)/'meta.json'
+            d=json.loads((ROOT/'benchmarks/inference-speed/metadata.example.json').read_text(encoding='utf-8-sig'));d['contributor']='Tester';metadata.write_text(json.dumps(d),encoding='utf8')
+            a=argparse.Namespace(metadata=str(metadata),preset=PRESET,confirm_isolated=False)
+            with mock.patch.object(runner,'stream_chat') as probe:
+                self.assertRaisesRegex(ValueError,'confirm-isolated',runner.run,a);probe.assert_not_called()
+    def test_check_only_does_not_contact_server_or_write_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp);meta=p/'metadata.json';log=p/'config.txt'
+            d=json.loads((ROOT/'benchmarks/inference-speed/metadata.example.json').read_text(encoding='utf-8-sig'))
+            d['contributor']='Tester';meta.write_text(json.dumps(d),encoding='utf8');log.write_text('Isolated instance; cache disabled',encoding='utf8')
+            a=argparse.Namespace(metadata=str(meta),preset=PRESET,confirm_isolated=False,check_only=True,server_log=str(log),url='http://unused/v1',model_id='alias',api_key_env=None)
+            with mock.patch.object(runner,'stream_chat') as probe, mock.patch.object(runner.Path,'mkdir') as mkdir:
+                self.assertIsNone(runner.run(a));probe.assert_not_called();mkdir.assert_not_called()
+            d['contributor']='your-github-name';meta.write_text(json.dumps(d),encoding='utf8')
+            with mock.patch.object(runner,'stream_chat') as probe:
+                self.assertRaisesRegex(ValueError,'example contributor',runner.run,a);probe.assert_not_called()
+    def test_archived_probes_require_explicit_legacy_opt_in(self):
+        for model in ('qwen3.8-27b','qwen4-35b-a3b'):
+            out=subprocess.run([sys.executable,str(ROOT/'benchmarks/inference-speed'/model/'probe.py'),'--preset',PRESET],capture_output=True,text=True,timeout=15)
+            self.assertNotEqual(out.returncode,0);self.assertIn('Archived probe',out.stderr)
     def test_full_runner_mocked_writes_flat_result(self):
         with tempfile.TemporaryDirectory() as tmp:
             r=Path(tmp);(r/'config').mkdir();shutil.copy(ROOT/'config/benchmark_types.json',r/'config/benchmark_types.json');p=r/'benchmarks/inference-speed/test-data';p.mkdir(parents=True);shutil.copy(runner.PRESETS/PRESET,p/PRESET)
-            meta=r/'meta.json';meta.write_text((ROOT/'benchmarks/inference-speed/metadata.example.json').read_text(encoding='utf-8-sig'),encoding='utf8');log=r/'server.log';log.write_text('isolated server: cache disabled')
+            meta=r/'meta.json';meta.write_text((ROOT/'benchmarks/inference-speed/metadata.example.json').read_text(encoding='utf-8-sig').replace('your-github-name','Tester'),encoding='utf8');log=r/'server.log';log.write_text('isolated server: cache disabled')
             a=argparse.Namespace(metadata=str(meta),preset=PRESET,confirm_isolated=True,server_log=str(log),url='http://unused/v1',model_id='alias',api_key_env=None)
             measurement=fixture()['measurements'][0]
             with mock.patch.object(runner,'ROOT',r),mock.patch.object(runner,'PRESETS',p),mock.patch.object(runner,'stream_chat',return_value=(measurement,['data: {}'],None)) as probe:
@@ -103,6 +126,11 @@ class ProbeTests(unittest.TestCase):
 
 
 class BoardTests(unittest.TestCase):
+    def test_speed_columns_have_at_most_two_decimals(self):
+        self.assertEqual(board.speed_cell(24217.111),'24217.11')
+        self.assertEqual(board.speed_cell(425.169),'425.17')
+        self.assertEqual(board.speed_cell(440),'440')
+        self.assertEqual(board.speed_cell(None),'')
     def test_compact_hardware_labels(self):
         h={'gpu':'NVIDIA GeForce RTX 5090 (32 GB)','vram_gb':32,'memory_kind':'dedicated'}
         self.assertEqual(board.compact_hardware(h),('RTX 5090','32GB ded.'))
@@ -121,7 +149,7 @@ class BoardTests(unittest.TestCase):
                 rows.append({'id':d['result_id'],'data':d,'_dir':path})
         values,_=board.stack_rows(rows,CFG)
         self.assertEqual(len(values),7)
-        self.assertEqual([(v[2],v[3]) for v,_ in values], [('477.18','493.47'),('442.16','459.8'),('425.169','432.282'),('376.427','392.645'),('271.18','271.929'),('135.3','136.9'),('101.4','102.4')])
+        self.assertEqual([(v[2],v[3]) for v,_ in values], [('477.18','493.47'),('442.16','459.8'),('425.17','432.28'),('376.43','392.65'),('271.18','271.93'),('135.3','136.9'),('101.4','102.4')])
         for _,path in values:self.assertTrue((ROOT/path).is_file(),path)
         a=fixture();a['protocol_version']='1.1'
         self.assertEqual(board.peak_decode_cell({'data':a}),'')
@@ -142,5 +170,62 @@ class BoardTests(unittest.TestCase):
         for entry in entries:self.assertTrue((ROOT/board.result_rel_path(entry)).is_file())
     def test_generated_output_deterministic(self):
         cfg=board.load_config(str(ROOT));self.assertEqual(board.render_html(cfg,str(ROOT)),board.render_html(cfg,str(ROOT)));self.assertEqual(board.render(cfg,str(ROOT))[0],board.render(cfg,str(ROOT))[0])
+
+
+class SetupTests(unittest.TestCase):
+    @staticmethod
+    def releases():
+        return [
+            {'tag_name':'b13043','assets':[{'name':n} for n in [
+                'llama-b13043-bin-win-cuda-13.5-x64.zip',
+                'cudart-llama-b13043-bin-win-cuda-12.4-x64.zip',
+                'llama-b13043-bin-ubuntu-cuda-13.5-arm64.tar.gz',
+                'cudart-llama-b13043-bin-ubuntu-cuda-13.5-arm64.tar.gz',
+                'llama-b13043-bin-ubuntu-arm64.tar.gz',
+                'llama-b13043-bin-ubuntu-vulkan-arm64.tar.gz',
+                'llama-b13043-bin-macos-arm64.tar.gz'
+            ]]},
+            {'tag_name':'b13042','assets':[{'name':n} for n in [
+                'llama-b13042-bin-win-cuda-12.4-x64.zip',
+                'cudart-llama-bin-win-cuda-12.4-x64.zip',
+                'llama-b13042-bin-win-cpu-x64.zip',
+                'llama-b13042-bin-win-vulkan-x64.zip'
+            ]]}
+        ]
+    def test_backend_and_architecture_never_silently_substituted(self):
+        releases=self.releases()
+        assets,tag,_=installer.pick_assets(releases,'cuda',max_cuda=(13,5),system='Windows',machine='AMD64')
+        self.assertEqual(tag,'b13042');self.assertEqual(len(assets),2);self.assertTrue(all('12.4' in a['name'] for a in assets))
+        assets,tag,_=installer.pick_assets(releases,'cuda',max_cuda=(13,5),system='Linux',machine='aarch64')
+        self.assertEqual(tag,'b13043');self.assertTrue(all('cuda-13.5-arm64' in a['name'] for a in assets))
+        self.assertIsNone(installer.pick_assets(releases,'cuda',max_cuda=(12,8),system='Linux',machine='aarch64')[0])
+        self.assertIn('vulkan-arm64',installer.pick_assets(releases,'vulkan',system='Linux',machine='aarch64')[0][0]['name'])
+        self.assertIn('macos-arm64',installer.pick_assets(releases,'metal',system='Darwin',machine='arm64')[0][0]['name'])
+        self.assertIsNone(installer.pick_assets(releases,'cuda',system='Linux',machine='riscv64')[0])
+    def test_default_setup_and_install_plan_do_not_download(self):
+        with mock.patch.object(installer,'http_get_json') as fetch, mock.patch.object(installer,'download_with_progress') as download, mock.patch.object(installer,'driver_cuda_version') as detect:
+            self.assertEqual(installer.main([]),0)
+            fetch.assert_not_called();download.assert_not_called();detect.assert_not_called()
+        with mock.patch.object(installer,'http_get_json',return_value=self.releases()), mock.patch.object(installer.platform,'system',return_value='Linux'), mock.patch.object(installer.platform,'machine',return_value='aarch64'), mock.patch.object(installer,'download_with_progress') as download, mock.patch.object(installer.tempfile,'mkdtemp') as mkdir:
+            self.assertTrue(installer.install_llama_cpp(False,'vulkan',plan=True));download.assert_not_called();mkdir.assert_not_called()
+    def test_installer_verifies_and_isolates_release_without_starting_server(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);tools=root/'tools';tools.mkdir();dest=tools/'llama.cpp'
+            archive=io.BytesIO()
+            with zipfile.ZipFile(archive,'w') as zf:
+                zf.writestr('llama-server.exe','offline test fixture, not executable')
+            data=archive.getvalue()
+            asset={'name':'llama-b1-bin-win-vulkan-x64.zip','size':len(data),'digest':'sha256:'+hashlib.sha256(data).hexdigest(),'browser_download_url':'https://unused.invalid/archive.zip'}
+            releases=[{'tag_name':'b1','assets':[asset]}]
+            def mock_download(_url,path):Path(path).write_bytes(data)
+            with mock.patch.object(installer,'TOOLS_DIR',str(tools)), mock.patch.object(installer,'LLAMA_DIR',str(dest)), mock.patch.object(installer,'SERVER_BIN','llama-server.exe'), mock.patch.object(installer,'http_get_json',return_value=releases), mock.patch.object(installer.platform,'system',return_value='Windows'), mock.patch.object(installer.platform,'machine',return_value='AMD64'), mock.patch.object(installer,'download_with_progress',side_effect=mock_download) as download, mock.patch.object(installer.subprocess,'run') as process:
+                self.assertTrue(installer.install_llama_cpp(False,'vulkan'))
+                first=list(dest.glob('*/llama-server.exe'));self.assertEqual(len(first),1)
+                self.assertTrue(installer.install_llama_cpp(False,'vulkan'));self.assertEqual(download.call_count,1)
+                self.assertTrue(installer.install_llama_cpp(True,'vulkan'));self.assertEqual(len(list(dest.glob('*/llama-server.exe'))),2)
+                self.assertEqual(first[0].read_text(),'offline test fixture, not executable')
+                process.assert_not_called()
+            bad=root/'bad.zip';bad.write_bytes(data)
+            self.assertRaisesRegex(RuntimeError,'SHA-256',installer.verify_archive,str(bad),dict(asset,digest='sha256:'+'0'*64))
 
 if __name__=='__main__':unittest.main()

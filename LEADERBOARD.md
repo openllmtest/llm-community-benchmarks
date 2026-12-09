@@ -42,7 +42,7 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 <tbody>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
-<td nowrap>24217.1</td>
+<td nowrap>24217.11</td>
 <td nowrap>477.18</td>
 <td nowrap>493.47</td>
 <td nowrap>RTX 5090</td>
@@ -66,7 +66,7 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 </tr>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
-<td nowrap>25145.2</td>
+<td nowrap>25145.24</td>
 <td nowrap>442.16</td>
 <td nowrap>459.8</td>
 <td nowrap>RTX 5090</td>
@@ -90,9 +90,9 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 </tr>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
-<td nowrap>24580</td>
-<td nowrap>425.169</td>
-<td nowrap>432.282</td>
+<td nowrap>24579.95</td>
+<td nowrap>425.17</td>
+<td nowrap>432.28</td>
 <td nowrap>RTX 5090</td>
 <td nowrap>32GB ded.</td>
 <td nowrap>basalt</td>
@@ -114,9 +114,9 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 </tr>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
-<td nowrap>28190.8</td>
-<td nowrap>376.427</td>
-<td nowrap>392.645</td>
+<td nowrap>28190.84</td>
+<td nowrap>376.43</td>
+<td nowrap>392.65</td>
 <td nowrap>RTX 5090</td>
 <td nowrap>32GB ded.</td>
 <td nowrap>basalt</td>
@@ -138,9 +138,9 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 </tr>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
-<td nowrap>27800.1</td>
+<td nowrap>27800.06</td>
 <td nowrap>271.18</td>
-<td nowrap>271.929</td>
+<td nowrap>271.93</td>
 <td nowrap>RTX 5090</td>
 <td nowrap>32GB ded.</td>
 <td nowrap>basalt</td>

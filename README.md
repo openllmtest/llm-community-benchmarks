@@ -41,7 +41,7 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 <tbody>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
-<td nowrap>24217.1</td>
+<td nowrap>24217.11</td>
 <td nowrap>477.18</td>
 <td nowrap>493.47</td>
 <td nowrap>RTX 5090</td>
@@ -65,7 +65,7 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 </tr>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
-<td nowrap>25145.2</td>
+<td nowrap>25145.24</td>
 <td nowrap>442.16</td>
 <td nowrap>459.8</td>
 <td nowrap>RTX 5090</td>
@@ -89,9 +89,9 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 </tr>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
-<td nowrap>24580</td>
-<td nowrap>425.169</td>
-<td nowrap>432.282</td>
+<td nowrap>24579.95</td>
+<td nowrap>425.17</td>
+<td nowrap>432.28</td>
 <td nowrap>RTX 5090</td>
 <td nowrap>32GB ded.</td>
 <td nowrap>basalt</td>
@@ -113,9 +113,9 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 </tr>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
-<td nowrap>28190.8</td>
-<td nowrap>376.427</td>
-<td nowrap>392.645</td>
+<td nowrap>28190.84</td>
+<td nowrap>376.43</td>
+<td nowrap>392.65</td>
 <td nowrap>RTX 5090</td>
 <td nowrap>32GB ded.</td>
 <td nowrap>basalt</td>
@@ -137,9 +137,9 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 </tr>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
-<td nowrap>27800.1</td>
+<td nowrap>27800.06</td>
 <td nowrap>271.18</td>
-<td nowrap>271.929</td>
+<td nowrap>271.93</td>
 <td nowrap>RTX 5090</td>
 <td nowrap>32GB ded.</td>
 <td nowrap>basalt</td>
@@ -213,7 +213,7 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 
 ## Quick start
 
-1. Clone this repository. Python 3.9+ is sufficient; no dependencies are required. `python scripts/setup.py` checks the shared workloads without installing an engine. Use `--install-llama-cpp` only if you specifically want that optional installer.
+1. Clone this repository. Python 3.9+ is sufficient; no dependencies are required. `python scripts/setup.py` checks the shared workloads without installing an engine. Use `--install-llama-cpp` only if you specifically want that optional installer. For example, `python scripts/setup.py --install-llama-cpp --build cuda --plan` resolves a compatible release without downloading it. Remove `--plan` to install it into a separate versioned folder under `tools/llama.cpp/`. Select `cuda`, `vulkan`, `metal` (macOS) or `cpu` explicitly as appropriate; auto detects NVIDIA CUDA or macOS Metal and otherwise asks you to choose. No silent backend fallback, no driver changes, no model download or server startup.
 2. Start your own **dedicated benchmark** inference server exposing an OpenAI-compatible `/v1/chat/completions` endpoint. Disable prompt caching, allow one concurrent request, and leave all other engine, quantization, context and speculative decoding choices to yourself. Do not benchmark a server serving other users or applications.
 3. Copy `benchmarks/inference-speed/metadata.example.json` into an editable file, record your actual hardware, installed engine/build, model source/quantization, driver, context, KV and speculation. Save a sanitized server configuration or startup log.
 4. Run the common probe (choose any supported workload that fits your configuration):
@@ -221,6 +221,8 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 ```sh
 python scripts/run_benchmark.py --url http://127.0.0.1:8080/v1 --model-id YOUR_MODEL_ALIAS --metadata my-metadata.json --preset Prompt_120_000_tkn.txt --server-log server-config.txt --confirm-isolated
 ```
+
+Add `--check-only` to the same command to validate your metadata, shared prompt hash, context estimate and configuration log without contacting any server or writing results. Remove it only when your isolated test instance is ready.
 
 The runner sends an untimed warmup and three fresh measured requests, then writes the result JSON and raw SSE evidence directly under `benchmarks/inference-speed/<model-family>/results/`. It does **not** install, download, start, stop or reconfigure your engine. For an authenticated server, provide `--api-key-env YOUR_ENV_VARIABLE`; never place credentials in logs or metadata.
 

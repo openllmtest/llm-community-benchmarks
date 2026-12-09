@@ -6,7 +6,6 @@ Use only an isolated benchmark instance; never point it at a live shared service
 """
 import argparse
 import datetime
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -14,6 +13,7 @@ import secrets
 import time
 import urllib.request
 import urllib.error
+from urllib.parse import urlsplit
 
 import speed_protocol as protocol
 import validate_results as validator
@@ -63,12 +63,16 @@ def stream_chat(url, model, prompt, limit, key=None, opener=None, clock=None, ex
 
 def prepare(meta, preset, workload_names):
     if preset not in workload_names:raise ValueError('Unknown shared workload preset')
+    if not isinstance(meta,dict):raise ValueError('Metadata must be a JSON object')
     d=json.loads(json.dumps(meta)); d['benchmark_type']='inference-speed';d['protocol_version']=protocol.VERSION
     d['date']=datetime.date.today().isoformat()
-    if not validator.USER_RE.fullmatch(d.get('contributor','')) or not validator.MODEL_RE.fullmatch(d.get('model_family','')):
+    contributor=d.get('contributor');model=d.get('model_family')
+    if not isinstance(contributor,str) or not isinstance(model,str) or not validator.USER_RE.fullmatch(contributor) or not validator.MODEL_RE.fullmatch(model):
         raise ValueError('Invalid contributor or canonical model family')
+    if contributor.lower()=='your-github-name':raise ValueError('Replace the example contributor with your actual GitHub handle')
     d['result_id']=f'{d["date"]}-{d["contributor"].lower()}-{d["model_family"]}-{secrets.token_hex(3)}'
     d['raw_output_file']=d['result_id']+'.raw.txt';s=d.setdefault('settings',{})
+    if not isinstance(s,dict):raise ValueError('Metadata settings must be a JSON object')
     for k,v in protocol.PINS.items():
         if k in s and (type(s[k]) is not type(v) or s[k]!=v):raise ValueError(f'Metadata conflicts with protocol: {k}')
         s[k]=v
@@ -89,20 +93,35 @@ def run(args):
     meta=json.loads(Path(args.metadata).read_text(encoding='utf-8-sig'))
     d=prepare(meta,args.preset,workloads)
     if d['settings']['prompt_sha256']!=cfg['workload_hashes'][args.preset]:raise ValueError('Shared prompt differs from the protocol hash')
-    if not args.confirm_isolated:raise ValueError('Use --confirm-isolated only after verifying that the instance is dedicated to this benchmark and prompt caching is disabled')
+    check_only=getattr(args,'check_only',False)
+    if not check_only and not args.confirm_isolated:raise ValueError('Use --confirm-isolated only after verifying that the instance is dedicated to this benchmark and prompt caching is disabled')
     server_log=Path(args.server_log).read_text(encoding='utf-8-sig',errors='replace')
     if not server_log.strip():raise ValueError('Provide a nonempty sanitized server launch/config log')
     prompt=(PRESETS/args.preset).read_text(encoding='utf-8-sig').strip()
     key=os.environ.get(args.api_key_env) if args.api_key_env else None
     if args.api_key_env and not key:raise ValueError('Requested API-key environment variable is empty')
+    base=args.url.rstrip('/')
+    endpoint=urlsplit(base)
+    if endpoint.scheme not in ('http','https') or not endpoint.hostname or endpoint.username or endpoint.password or endpoint.query or endpoint.fragment or endpoint.path.endswith('/chat/completions'):
+        raise ValueError('Provide an HTTP(S) API base URL, without credentials, query or /chat/completions')
+    if not args.model_id.strip():raise ValueError('Server model alias cannot be empty')
+    nominal=workloads[args.preset];ctx=d['settings']['context_length']
+    print(f'Workload: {nominal:,} nominal input tokens; configured context: {ctx:,}; output budget: {protocol.PINS["generation_limit"]}')
+    if ctx < nominal+protocol.PINS['generation_limit']:
+        print('Warning: nominal workload plus output exceeds your declared context. Choose a smaller preset unless your tokenizer fits it without truncation.')
+    if check_only:
+        print('Preflight OK: metadata, workload hash and configuration log checked. No endpoint contacted or results written.')
+        return None
     # An auth key is never serialized, printed or included in raw evidence.
-    base=args.url.rstrip('/');print(f'Benchmarking {d["model_family"]} on explicitly selected endpoint; {args.preset}')
+    print(f'Benchmarking {d["model_family"]} on explicitly selected endpoint; {args.preset}')
     raw=['Engine configuration/startup evidence (contributor-supplied, redact credentials and personal paths):',server_log,'','Warmup SSE:']
     extras=d['settings'].get('request_extras',{})
     _, events, _=stream_chat(base,args.model_id,'warm up',40,key,extras=extras,measured=False);raw.extend(events)
     runs=[];native=[]
-    for i in range(1,4):
-        r,events,timing=stream_chat(base,args.model_id,prompt,400,key,extras=extras);runs.append(r);native.append(timing)
+    for i in range(1,protocol.PINS['repetitions']+1):
+        r,events,timing=stream_chat(base,args.model_id,prompt,protocol.PINS['generation_limit'],key,extras=extras)
+        if r['prompt_tokens']+r['completion_tokens']>ctx:raise RuntimeError('Reported usage exceeds configured context; check metadata and select a fitting workload')
+        runs.append(r);native.append(timing)
         print(f'Run {i}/3: {r["prompt_tokens"]} input, {r["completion_tokens"]} output, {r["decode_tps"]:.3f} t/s, {r["ttft_s"]:.3f}s TTFT, cached={r["cached_tokens"]}')
         raw.extend([f'\nRun {i} measurement: '+json.dumps(r), 'SSE:']+events)
     d['measurements']=runs; d['metrics']=protocol.medians(runs)
@@ -128,7 +147,7 @@ def run(args):
 
 
 def main(argv=None):
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--url',required=True,help='OpenAI-compatible base URL including /v1 (dedicated benchmark server)');p.add_argument('--model-id',required=True,help='Model alias supplied to the server');p.add_argument('--metadata',required=True,help='Actual engine/hardware/model/settings JSON');p.add_argument('--preset',required=True,help='Shared prompt filename');p.add_argument('--server-log',required=True,help='Sanitized actual server configuration or launch log');p.add_argument('--api-key-env',help='Optional name of an environment variable holding the API key');p.add_argument('--confirm-isolated',action='store_true',help='Confirm dedicated server, no other inference work, cache disabled');a=p.parse_args(argv)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--url',required=True,help='OpenAI-compatible base URL including /v1 (dedicated benchmark server)');p.add_argument('--model-id',required=True,help='Model alias supplied to the server');p.add_argument('--metadata',required=True,help='Actual engine/hardware/model/settings JSON');p.add_argument('--preset',required=True,help='Shared prompt filename');p.add_argument('--server-log',required=True,help='Sanitized actual server configuration or launch log');p.add_argument('--api-key-env',help='Optional name of an environment variable holding the API key');p.add_argument('--confirm-isolated',action='store_true',help='Confirm dedicated server, no other inference work, cache disabled');p.add_argument('--check-only',action='store_true',help='Validate local inputs and show workload fit without connecting or writing results');a=p.parse_args(argv)
     try:run(a);return 0
     except (ValueError,RuntimeError,OSError) as e:print('Benchmark failed:',e);return 1
 

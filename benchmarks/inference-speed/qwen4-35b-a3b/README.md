@@ -8,4 +8,4 @@ This MoE model can run with different engines and quantization formats. All conf
 
 Results go directly into `results/`. Existing tier folders contain historical submissions and remain immutable. Use the shared runner and prompts (35K/75K/120K/250K). Do not compare across different prompts as if identical.
 
-The model-folder `probe.py` is retained for v1.1 provenance; use the common `scripts/run_benchmark.py` for new submissions.
+The model-folder `probe.py` is archived for v1.1 provenance and guarded against accidental execution; use the common `scripts/run_benchmark.py` for new submissions.
