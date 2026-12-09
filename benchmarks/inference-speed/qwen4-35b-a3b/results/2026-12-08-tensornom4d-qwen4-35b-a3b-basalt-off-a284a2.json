@@ -1,0 +1,91 @@
+{
+  "result_id": "2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-off-a284a2",
+  "benchmark_type": "inference-speed",
+  "model_family": "qwen4-35b-a3b",
+  "contributor": "TensorNom4d",
+  "date": "2026-12-08",
+  "tool": {
+    "name": "Basalt + usage-based streaming probe",
+    "version": "v0.7.1"
+  },
+  "protocol_version": "1.2",
+  "variant": {
+    "quantization": "NVFP4",
+    "repo_id": "jesdga/Qwen4-35B-A3B-Basalt",
+    "file": "Qwen4-35B-A3B-NVFP4.basalt",
+    "revision": "3d1e574e197542d0609eb1a29729cdb6e8498602"
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 5090 (32 GB)",
+    "vram_gb": 32,
+    "gpu_count": 1,
+    "memory_kind": "dedicated",
+    "cpu": "Intel Core i9-9960X",
+    "ram_gb": 128,
+    "os": "Windows 11",
+    "driver": "621.47"
+  },
+  "settings": {
+    "token_count_method": "usage.completion_tokens",
+    "concurrent_requests": 1,
+    "prompt_cache_disabled": true,
+    "thinking_enabled": false,
+    "repetitions": 3,
+    "generation_limit": 400,
+    "engine": "basalt",
+    "context_length": 240000,
+    "kv_cache_quant": "int8",
+    "speculation": "off",
+    "spec_window": 0,
+    "prompt_preset": "Prompt_120_000_tkn.txt",
+    "prompt_tokens": 120000,
+    "prompt_sha256": "a01c070915245dadb53ae4cad94f5ed9247128c5ec2e986ad5419fc8e345cfe2",
+    "cache_evidence": "reported-zero",
+    "expert_used_count": 8,
+    "ple_io": "ram",
+    "ple_row_cache": 4194304,
+    "vram_reserve_mib": 700,
+    "ram_reserve_mib": 6144,
+    "vision_dynamic": false,
+    "warmup_method": "40-token warmup",
+    "pcie": "3.0 x16"
+  },
+  "measurements": [
+    {
+      "prompt_tokens": 120496,
+      "completion_tokens": 400,
+      "ttft_s": 4.342363100000512,
+      "decode_tps": 270.05127328502493,
+      "cached_tokens": 0,
+      "streamed_chunks": 400
+    },
+    {
+      "prompt_tokens": 120496,
+      "completion_tokens": 400,
+      "ttft_s": 4.304563600002439,
+      "decode_tps": 271.92949955825543,
+      "cached_tokens": 0,
+      "streamed_chunks": 400
+    },
+    {
+      "prompt_tokens": 120496,
+      "completion_tokens": 400,
+      "ttft_s": 4.334379799998715,
+      "decode_tps": 271.1796382056569,
+      "cached_tokens": 0,
+      "streamed_chunks": 400
+    }
+  ],
+  "metrics": {
+    "token_generation_tps": 271.18,
+    "ttft_s": 4.334,
+    "prompt_tokens_actual": 120496,
+    "completion_tokens_actual": 400,
+    "prefill_tps_estimate": 27800.056,
+    "native_prefill_tps": 28559.0,
+    "native_decode_tps": 271.1
+  },
+  "comment": "Basalt off; 240K allocation, full expert residency; cold prompts.",
+  "raw_output_file": "2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-off-a284a2.raw.txt",
+  "notes": "Imported from saved Dec 8 measurements; no new inference. NVFP4 routed experts, INT8 dense, FP8 hyper-connections, IQ4_NL PLE in system RAM. Paths redacted in raw evidence. All timed runs used fresh prompts."
+}

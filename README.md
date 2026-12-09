@@ -1,263 +1,241 @@
 # LLM Community Benchmarks
 
-Community-collected benchmark results for **local** LLM inference. Everyone runs the same pinned protocols on their own hardware, submits one small JSON file per run via pull request, and the leaderboard below is assembled automatically from everything merged in this repo.
+Community-collected **local inference performance**. Choose the best engine, model quantization and context for your hardware. We standardize the measurement, not your hardware or software stack.
 
 ## Leaderboard
 
 <!-- leaderboard:begin -->
 ### Inference speed
 
-Single-stream decode throughput on local hardware (llama-server + the model group's pinned probe). Only current protocol v1.1 measurements appear in the speed tables, ranked within the same model and VRAM tier. Legacy v1.0 chunk counts are preserved in the original result files, not on this leaderboard. Protocol: benchmarks/inference-speed/PROTOCOL.md
+One leaderboard of measured local inference stacks, sorted by median decode speed. Filter by model and workload before comparing speeds; hardware, engine, quantization and runtime settings are contributor choices. No tiers.
 
-_7 historical result(s) are preserved in their original [result files](benchmarks/inference-speed/) but excluded from the current leaderboard because the protocols are not comparable._
+[Download/open the interactive leaderboard](LEADERBOARD.html) for sorting and filters. Filter by model and workload for like-for-like comparisons; prefill is estimated from input tokens / TTFT (legacy v1.1 uses the reported medians). Click a contributor to see the full result.
 
-#### qwen3.8-27b / T1 - low-end (16 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-#### qwen3.8-27b / T2 - med-end (24 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-#### qwen3.8-27b / T3 - high-end (32 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-#### qwen3.8-27b / T4 - time-traveler (>32 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-#### qwen4-35b-a3b / T1 - low-end (16 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-#### qwen4-35b-a3b / T2 - med-end (24 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-#### qwen4-35b-a3b / T3 - high-end (32 GB) / v1.1
+_7 historical result(s) are preserved but excluded because v1.0 counted stream chunks, not tokens._
 
 <table>
 <thead><tr>
-<th nowrap>#</th>
+<th nowrap>Decode t/s</th>
+<th nowrap>GPU</th>
+<th nowrap>Memory</th>
+<th nowrap>Engine</th>
+<th nowrap>Build</th>
+<th nowrap>GPU driver</th>
+<th nowrap>Model</th>
 <th nowrap>Quant</th>
-<th nowrap>Contributor</th>
-<th nowrap>Hardware</th>
-<th nowrap>tok/s</th>
-<th nowrap>TTFT s</th>
-<th nowrap>Ctx</th>
+<th nowrap>Workload</th>
+<th nowrap>Input tokens</th>
+<th nowrap>Context</th>
 <th nowrap>KV</th>
+<th nowrap>Speculation</th>
+<th nowrap>Prefill est. t/s</th>
+<th nowrap>TTFT s</th>
+<th nowrap>Output tokens</th>
+<th nowrap>Contributor</th>
 <th nowrap>Date</th>
+<th nowrap>Protocol</th>
+<th nowrap>Thinking</th>
 <th nowrap>Comment</th>
 </tr></thead>
 <tbody>
 <tr>
-<td nowrap>1</td>
-<td nowrap>UD-Q4_K_M</td>
-<td nowrap>TensorNom4d</td>
+<td nowrap>477.18</td>
 <td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
-<td nowrap>101.4</td>
-<td nowrap>19.6</td>
-<td nowrap>240000</td>
-<td nowrap>q8_0</td>
-<td nowrap>2026-12-07</td>
-<td nowrap>MTP off, 240k allocation; 120496 actual prompt…</td>
+<td nowrap>32 GB dedicated</td>
+<td nowrap>basalt</td>
+<td nowrap>v0.7.1</td>
+<td nowrap>621.47</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>NVFP4</td>
+<td nowrap>250K</td>
+<td nowrap>255321</td>
+<td nowrap>491520</td>
+<td nowrap>int8</td>
+<td nowrap>mtp</td>
+<td nowrap>24217.1</td>
+<td nowrap>10.543</td>
+<td nowrap>400</td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-max-250000-be1db8.json">TensorNom4d</a></td>
+<td nowrap>2026-12-08</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>491,520 context; all 10,240 expert slots…</td>
 </tr>
-</tbody></table>
-
-#### qwen4-35b-a3b / T4 - time-traveler (>32 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-#### qwen4-35b-a3b / unranked / v1.1
-
-<table>
-<thead><tr>
-<th nowrap>#</th>
-<th nowrap>Quant</th>
-<th nowrap>Contributor</th>
-<th nowrap>Hardware</th>
-<th nowrap>tok/s</th>
-<th nowrap>TTFT s</th>
-<th nowrap>Ctx</th>
-<th nowrap>KV</th>
-<th nowrap>Date</th>
-<th nowrap>Comment</th>
-</tr></thead>
-<tbody>
 <tr>
-<td nowrap></td>
-<td nowrap>UD-Q4_K_M</td>
-<td nowrap>TensorNom4d</td>
+<td nowrap>442.16</td>
 <td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>32 GB dedicated</td>
+<td nowrap>basalt</td>
+<td nowrap>v0.7.1</td>
+<td nowrap>621.47</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>NVFP4</td>
+<td nowrap>120K</td>
+<td nowrap>120496</td>
+<td nowrap>491520</td>
+<td nowrap>int8</td>
+<td nowrap>mtp</td>
+<td nowrap>25145.2</td>
+<td nowrap>4.792</td>
+<td nowrap>400</td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-max-120000-abc042.json">TensorNom4d</a></td>
+<td nowrap>2026-12-08</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>491,520 context; all 10,240 expert slots…</td>
+</tr>
+<tr>
+<td nowrap>425.169</td>
+<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>32 GB dedicated</td>
+<td nowrap>basalt</td>
+<td nowrap>v0.7.1</td>
+<td nowrap>621.47</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>NVFP4</td>
+<td nowrap>120K</td>
+<td nowrap>120496</td>
+<td nowrap>240000</td>
+<td nowrap>int8</td>
+<td nowrap>mtp</td>
+<td nowrap>24580</td>
+<td nowrap>4.902</td>
+<td nowrap>400</td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-mtp-8cfe2a.json">TensorNom4d</a></td>
+<td nowrap>2026-12-08</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>Basalt mtp; 240K allocation, full expert…</td>
+</tr>
+<tr>
+<td nowrap>376.427</td>
+<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>32 GB dedicated</td>
+<td nowrap>basalt</td>
+<td nowrap>v0.7.1</td>
+<td nowrap>621.47</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>NVFP4</td>
+<td nowrap>120K</td>
+<td nowrap>120496</td>
+<td nowrap>240000</td>
+<td nowrap>int8</td>
+<td nowrap>dflash2</td>
+<td nowrap>28190.8</td>
+<td nowrap>4.274</td>
+<td nowrap>400</td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-dflash2-b370db.json">TensorNom4d</a></td>
+<td nowrap>2026-12-08</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>Basalt dflash2; 240K allocation, full expert…</td>
+</tr>
+<tr>
+<td nowrap>271.18</td>
+<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>32 GB dedicated</td>
+<td nowrap>basalt</td>
+<td nowrap>v0.7.1</td>
+<td nowrap>621.47</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>NVFP4</td>
+<td nowrap>120K</td>
+<td nowrap>120496</td>
+<td nowrap>240000</td>
+<td nowrap>int8</td>
+<td nowrap>off</td>
+<td nowrap>27800.1</td>
+<td nowrap>4.334</td>
+<td nowrap>400</td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-off-a284a2.json">TensorNom4d</a></td>
+<td nowrap>2026-12-08</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>Basalt off; 240K allocation, full expert…</td>
+</tr>
+<tr>
 <td nowrap>135.3</td>
-<td nowrap>20.1</td>
+<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>32 GB unreported</td>
+<td nowrap>llama.cpp</td>
+<td nowrap>b13043</td>
+<td nowrap>unknown</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>UD-Q4_K_M</td>
+<td nowrap>120K</td>
+<td nowrap>120496</td>
 <td nowrap>128000</td>
 <td nowrap>q8_0</td>
+<td nowrap>mtp</td>
+<td nowrap>5994.83</td>
+<td nowrap>20.1</td>
+<td nowrap></td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/unranked/2026-12-07-tensornom4d-qwen4-35b-a3b-9a2888.json">TensorNom4d</a></td>
 <td nowrap>2026-12-07</td>
+<td nowrap>1.1</td>
+<td nowrap>off</td>
 <td nowrap>MTP on (2 drafts), 128k allocation; 120496…</td>
 </tr>
-</tbody></table>
-
-### Top contributors
-
-1 pt per live result · +2 one-time for the first submission on a given GPU within a tier (VRAM pin); superseded results score no points.
-
-<table>
-<thead><tr>
-<th nowrap>#</th>
-<th nowrap>Contributor</th>
-<th nowrap>Points</th>
-<th nowrap>Results</th>
-<th nowrap>Unique GPUs</th>
-</tr></thead>
-<tbody>
 <tr>
-<td nowrap>1</td>
-<td nowrap>TensorNom4d</td>
-<td nowrap>8</td>
-<td nowrap>6</td>
-<td nowrap>1</td>
-</tr>
-<tr>
-<td nowrap>2</td>
-<td nowrap>emancypage</td>
-<td nowrap>4</td>
-<td nowrap>2</td>
-<td nowrap>1</td>
-</tr>
-<tr>
-<td nowrap>3</td>
-<td nowrap>lasq88</td>
-<td nowrap>1</td>
-<td nowrap>1</td>
-<td nowrap>1</td>
+<td nowrap>101.4</td>
+<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>32 GB unreported</td>
+<td nowrap>llama.cpp</td>
+<td nowrap>b13043</td>
+<td nowrap>unknown</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>UD-Q4_K_M</td>
+<td nowrap>120K</td>
+<td nowrap>120496</td>
+<td nowrap>240000</td>
+<td nowrap>q8_0</td>
+<td nowrap>off</td>
+<td nowrap>6147.76</td>
+<td nowrap>19.6</td>
+<td nowrap></td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/high-end/2026-12-07-tensornom4d-qwen4-35b-a3b-eca743.json">TensorNom4d</a></td>
+<td nowrap>2026-12-07</td>
+<td nowrap>1.1</td>
+<td nowrap>off</td>
+<td nowrap>MTP off, 240k allocation; 120496 actual prompt…</td>
 </tr>
 </tbody></table>
 
 <!-- leaderboard:end -->
 
-Every row above is a single verified run; the full generated copy with superseded history lives in [LEADERBOARD.md](LEADERBOARD.md). Ready to add your own hardware? The quick start below covers the whole flow, and [CONTRIBUTING.md](CONTRIBUTING.md) has every detail.
+## Quick start
 
-## Model groups
-
-- [Qwen4-35B-A3B](benchmarks/inference-speed/qwen4-35b-a3b/README.md): MoE, four Unsloth GGUF tier recipes: UD-Q2_K_XL (16 GB), UD-Q4_K_M (24 / 32 GB), Q8_0 (>32 GB), with 8 active routed experts and model-specific memory placement.
-- [Qwen3.8-27B](benchmarks/inference-speed/qwen3.8-27b/README.md): original four-tier MTP-enabled benchmark and existing results.
-
-Both use the same inference-speed protocol and prompt presets. Protocol v1.1 measures actual completion tokens; legacy v1.0 chunk-count measurements remain in the historical result files and are excluded from the current leaderboard. Select the model group in the runner.
-
-## Prerequisites
-
-- **OS:** Windows 10/11, macOS (Intel or Apple Silicon) or Linux (x64 or arm64).
-- **Python ≥ 3.9** on your PATH (`python --version` should print it; `setup.py` checks and tells you if yours is missing or old). Standard library only, so there is nothing to `pip install`.
-- **GPU runs:** an NVIDIA GPU with a current driver. The prebuilt llama.cpp assets carry the CUDA runtime, so no local CUDA toolkit is needed. Ranked tiers start at 16 GB of VRAM; smaller cards still run fine but their results are listed *unranked*. No NVIDIA GPU? A CPU-only build works too, but expect very slow runs.
-- **Disk space:** ~2 GB for the llama.cpp tools folder plus the model files for each quantization you plan to run (stored in the gitignored `tools/models/`; Qwen4 requires both shards: approximately 28 GB for UD-Q2_K_XL, 35 GB for UD-Q4_K_M, or 60 GB for Q8_0). T2 and T3 Qwen4 share one download. You can reuse an existing exact GGUF with `--model <path>` (first shard for split models).
-- **Internet** access to github.com and huggingface.co for the one-time downloads (partial downloads resume where they left off).
-
-## Quick start (automated path)
-
-Two scripts do most of the work (Python standard library only, nothing to install):
+1. Clone this repository. Python 3.9+ is sufficient; no dependencies are required. `python scripts/setup.py` checks the shared workloads without installing an engine. Use `--install-llama-cpp` only if you specifically want that optional installer.
+2. Start your own **dedicated benchmark** inference server exposing an OpenAI-compatible `/v1/chat/completions` endpoint. Disable prompt caching, allow one concurrent request, and leave all other engine, quantization, context and speculative decoding choices to yourself. Do not benchmark a server serving other users or applications.
+3. Copy `benchmarks/inference-speed/metadata.example.json` into an editable file, record your actual hardware, installed engine/build, model source/quantization, driver, context, KV and speculation. Save a sanitized server configuration or startup log.
+4. Run the common probe (choose any supported workload that fits your configuration):
 
 ```sh
-python scripts/setup.py            # once: checks Python, fetches a prebuilt llama.cpp into tools/ (CUDA/CPU auto)
-python scripts/run_benchmark.py    # interactive: pick your VRAM tier -> runs the pinned recipe + probe,
-                                   # downloads the model file(s) if missing, writes <result_id>.json + .raw.txt
-                                   # and validates them locally
+python scripts/run_benchmark.py --url http://127.0.0.1:8080/v1 --model-id YOUR_MODEL_ALIAS --metadata my-metadata.json --preset Prompt_120_000_tkn.txt --server-log server-config.txt --confirm-isolated
 ```
 
-**Step 1: `setup.py` (once per machine).** Checks your Python version, auto-detects GPU/VRAM (`nvidia-smi`, snapped to the marketed class) and downloads the newest prebuilt llama.cpp into gitignored `tools/llama.cpp/` (CUDA build when an NVIDIA GPU is detected, on Windows it also grabs the matching runtime pack; CPU build otherwise). Then it reports every pinned model file for you: already on disk, missing with its size + direct Hugging Face URL, or *stale* (the pin 404s → non-zero exit, fix via issue + PR), plus the preset sizes under `test-data/`.
+The runner sends an untimed warmup and three fresh measured requests, then writes the result JSON and raw SSE evidence directly under `benchmarks/inference-speed/<model-family>/results/`. It does **not** install, download, start, stop or reconfigure your engine. For an authenticated server, provide `--api-key-env YOUR_ENV_VARIABLE`; never place credentials in logs or metadata.
 
-**Step 2: `run_benchmark.py` (once per result).** Interactive, five steps:
+5. Run `python scripts/validate_results.py`, then open a PR with the new result pair. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [protocol](benchmarks/inference-speed/PROTOCOL.md).
 
-1. pick model group + VRAM tier; the pinned recipe comes straight from `config/benchmark_types.json`, so nothing can drift from the protocol;
-2. ask only your GPU type + VRAM (the technical minimum that decides your tier; auto-detected, both editable);
-3. show your tier's exact server command + preset prompt, downloading your pinned GGUF (all shards for split models) into `tools/models/` if missing;
-4. start `llama-server` with the pinned recipe (or reuse one you started yourself with `--attach`) and run the model group's probe: an untimed warmup, then 3 measured runs of the tier's large-context preset (≤400 reply tokens each); at bigger tiers the first token can take minutes;
-5. ask only what a machine cannot know (GitHub username, date, optional comment), write `results/<your-tier>/<result_id>.json` + `<result_id>.raw.txt` into your tier's folder (`results/unranked/` when the run does not match a pinned tier), and validate them locally with `validate_results.py`.
+## Suggested configurations (not requirements)
 
-Useful options: `--port <n>` (default 8080), `--model <path>` to use your own GGUF copy.
+- [Qwen4-35B-A3B](benchmarks/inference-speed/qwen4-35b-a3b/README.md)
+- [Qwen3.8-27B](benchmarks/inference-speed/qwen3.8-27b/README.md)
 
-**Step 3: open the PR.** The two files under `results/` are everything CI needs ([CONTRIBUTING.md](CONTRIBUTING.md) has the full checklist). Nothing is ever committed or sent by the scripts themselves; the manual procedure below is exactly what step 2 drives, so a hand-made result and a scripted one are indistinguishable.
+Basalt, llama.cpp, vLLM, SGLang, MLX, Strata and other engines are welcome if they provide usable reported token counts (or a faithful adapter to the common protocol). No engine is assumed best on every platform. Report unified memory and CPU offload honestly. Different checkpoints, quantizations and prompt sizes are not interchangeable quality/performance comparisons.
 
-### Installing llama.cpp by hand (fallback)
+## Layout and automation
 
-`setup.py` fetches the newest *build-tag* release (`bNNN`) from the [llama.cpp releases page](https://github.com/ggml-org/llama.cpp/releases). If you'd rather do it yourself, or the automatic download fails: put a working `llama-server[.exe]` on **PATH** or under `tools/llama.cpp/` (both scripts look there) and re-run `setup.py`; it reports "already available", verifies everything else, and your `run_benchmark.py` run works unchanged.
+- `benchmarks/inference-speed/PROTOCOL.md`: the common protocol, v1.2.
+- `benchmarks/inference-speed/test-data/`: four unchanged, shared prompt presets.
+- `benchmarks/inference-speed/<model>/results/`: new append-only JSON + raw evidence pairs. Existing legacy tier folders stay unchanged.
+- `config/benchmark_types.json`: active workloads and rules; the archived v1.1 config is for historical validation only.
+- `schema/result.schema.json`, `scripts/validate_results.py`, `scripts/speed_protocol.py`: validation.
+- `LEADERBOARD.md` and `LEADERBOARD.html`: generated Markdown and a self-contained filterable HTML table. Download/open the HTML locally (GitHub's Markdown viewer does not run JavaScript). CI validates and regenerates both on merge.
 
-Note the current Windows + NVIDIA packaging: each build ships as **two** archives that belong in the same folder (the build itself, `llama-bNNN-bin-win-cuda-<ver>-x64.zip`, plus a CUDA-runtime pack with the matching version, `cudart-llama-bin-win-cuda-<ver>-x64.zip`), so you don't need a local CUDA toolkit. Other platforms are a single archive for your platform/arch (e.g. `bin-macos-arm64`, `bin-ubuntu-x64`). Model files are not part of that install; `run_benchmark.py` fetches them for you, or you grab your tier's pinned GGUF from Hugging Face when running fully manually (below).
-
-## Running it manually
-
-Everything below is what `run_benchmark.py` does under the hood; a hand-made result is indistinguishable from a scripted one. Per-tier values always come from the selected model's pinned recipe table: [Qwen4-35B-A3B](benchmarks/inference-speed/qwen4-35b-a3b/README.md) or [Qwen3.8-27B](benchmarks/inference-speed/qwen3.8-27b/README.md), never improvised per run.
-
-1. **Get `llama-server`.** Let `setup.py` fetch it, or install by hand (above) so a working binary is on your PATH or in `tools/llama.cpp/`.
-2. **Download your tier's model file.** The pinned table links each exact GGUF straight from Hugging Face; for split models download every shard into the same folder. Run the server *from that folder* (the commands reference the first file by bare name, or pass a full path to `-m`).
-3. **Start the server** with *your tier's exact block* from the selected model README: model, context, KV cache type, MTP flags and any MoE settings are all pinned per tier; keep it running (no other GPU load). Wait for `server is listening` in the log.
-4. **Run the probe** in a second terminal:
-
-   ```sh
-   python benchmarks/inference-speed/qwen3.8-27b/probe.py --preset <your-tier's-preset>
-   # or for Qwen4 T3:
-   python benchmarks/inference-speed/qwen4-35b-a3b/probe.py --preset Prompt_120_000_tkn.txt
-   # bare names resolve against test-data/ automatically
-   ```
-
-   It does one untimed warmup, then 3 measured runs of the tier's pinned large-context prompt (≤400 reply tokens each). At bigger tiers the first token can take several minutes to arrive, so do not kill the probe early. Take the **OVERALL medians** printed at the end: those are `metrics.token_generation_tps` and `metrics.ttft_s`.
-5. **Write your result file.** Copy [an example](benchmarks/inference-speed/examples/) into the tier subfolder for your run, e.g. `benchmarks/inference-speed/qwen3.8-27b/results/high-end/<result_id>.json` (or `results/unranked/` when the run does not match a pinned tier). The id is lowercase letters, digits, dots and hyphens and **must end with a 6-character random suffix** so ids stay unique without coordination (see the pattern in [`schema/result.schema.json`](schema/result.schema.json)); the filename must equal the id. Fill in *every* field from your actual run (hardware as-is, settings exactly as pinned, metrics from step 4); [CONTRIBUTING.md](CONTRIBUTING.md) explains each field.
-6. **Save the raw log** next to it as `<result_id>.raw.txt`: the verbatim probe output plus the server's startup lines.
-7. **Validate locally:** `python scripts/validate_results.py` must print `OK`.
-8. **Open a PR** with both files; CI re-validates and previews your leaderboard row (ranked, or listed under *unranked*).
-
-## Layout
-
-```
-benchmarks/
-  <benchmark-type>/            # e.g. inference-speed, context-retrieval, ...
-    PROTOCOL.md                # the fixed test conditions for this type (tool, workloads, settings)
-    examples/                  # a complete example result + raw output to copy from
-    <model-family>/            # e.g. qwen3.8-27b; base model id, quantization is NOT in the name
-      README.md                # optional: pinned test recipe per VRAM tier for this model group (see qwen3.8-27b/)
-      results/                 # append-only, one JSON per run per contributor, never edited after merge
-        low-end/  med-end/ high-end/ time-traveler/    # one folder per pinned VRAM tier (for inference-speed)
-        unranked/              # valid runs that do not match a pinned tier recipe
-config/
-  benchmark_types.json         # per type: required metrics/settings, VRAM tiers, pinned per-model recipes, scoring
-schema/
-  result.schema.json           # machine-readable rules for a result file
-scripts/
-  setup.py                     # one-time: fetches llama.cpp into tools/, then checks the rest with exact URLs (Quick start)
-  run_benchmark.py             # interactive runner: tier -> pinned recipe -> result files (Quick start)
-  validate_results.py          # CI + local validation (stdlib-only Python)
-  generate_leaderboard.py      # regenerates LEADERBOARD.md from all results
-.github/workflows/ci.yml       # validates PRs, previews the leaderboard, publishes on merge
-LEADERBOARD.md                 # regenerated on merge; the Leaderboard section of this README updates with it
-```
-
-## The rules (short version)
-
-1. **One file = one run.** Never average, never "correct"; a second run is a new file.
-2. **Results are immutable.** CI rejects any pull request that modifies or deletes an existing file under `results/`. Made a mistake? Add a new result with a `"supersedes": "<old-id>"` field; the old one stays in history and drops out of the ranking.
-3. **Follow the protocol.** Each benchmark type pins its tool, workloads and settings in `PROTOCOL.md`. The version you followed goes into your result file, so future protocol changes will not break comparability with old runs.
-4. **Show your raw output.** Every result should carry the verbatim tool log next to it (`<result_id>.raw.txt`) so anyone can audit your numbers.
-
-## How automation works
-
-- **On pull request** (result files, examples, ranking config, schema, or scripts): CI validates schema, required metrics *and* settings, folder/name consistency of added files, enforces the append-only rule, re-checks every existing result, and posts a comment showing the leaderboard with your run included, so you see where it ranks before merging. Docs-only PRs (protocol, model READMEs, probe) do not wake this workflow.
-- **On merge to main:** `LEADERBOARD.md` (and the leaderboard section of this README) are regenerated and committed automatically, only if they changed.
-
-## Contributing
-
-Shortest path: open [CONTRIBUTING.md](CONTRIBUTING.md), follow the 5 steps, validate locally with
-
-```sh
-python scripts/validate_results.py
-```
-
-and open a PR. No dependencies to install; everything is Python standard library.
-
-Current benchmark types: **inference speed** (protocol v1.1: `llama-server` + pinned probe, model-specific VRAM tier recipes). New types start as an issue first; adding one means a new `benchmarks/<type>/` folder with its protocol, plus an entry in `config/benchmark_types.json`.
+Results whose `supersedes` field references an older result replace that row; otherwise each measured run remains visible. v1.1 uses actual token counts and remains visible with legacy metadata; v1.0 chunk counts remain archived but are excluded. Nothing is sent to GitHub by the runner.
 
 ## Attribution
 
-The code snippets embedded in the test prompt presets under [`benchmarks/inference-speed/test-data/`](benchmarks/inference-speed/test-data/) are taken from the [LongBench v2](https://arxiv.org/html/2412.15204v1) dataset (Bai et al., 2024).
-
-This code was generatedb by AI -> Qwen3.8 27b Q4_K_XL UD
+The code snippets embedded in the [shared prompt presets](benchmarks/inference-speed/test-data/) are taken from the [LongBench v2](https://arxiv.org/html/2412.15204v1) dataset (Bai et al., 2024).

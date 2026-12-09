@@ -1,24 +1,6 @@
 #!/usr/bin/env python3
-"""One-time environment setup for this benchmark repo.
-
-Installs the tooling a contributor needs so that scripts/run_benchmark.py can
-be run with minimal manual work:
-
-  1. checks your Python interpreter (3.9+, stdlib only - nothing is pip-installed);
-  2. locates or downloads a prebuilt llama.cpp release (llama-server) into
-     <repo>/tools/llama.cpp/   (gitignored; a few hundred-MB archive, CUDA build when an
-     NVIDIA driver is detected, CPU build otherwise - override with --build);
-  3. reports the state of the rest: nvidia-smi presence, the pinned prompt
-     presets, and every pinned model file - with exact download URLs for any
-     that are missing (those are fetched by run_benchmark.py on demand).
-
-Windows and Linux are supported directly; on other systems it prints manual
-instructions (and still verifies everything else). Model GGUF files are NOT
-downloaded here - run_benchmark.py fetches your tier's file when you pick a
-tier. Nothing is installed system-wide, nothing needs admin rights.
-
-Usage:
-    python scripts/setup.py [--build auto|cuda|cpu] [--force-download]
+"""Check benchmark tooling and shared prompts. Optionally install llama.cpp.
+No inference engine or model download is required by the protocol.
 """
 import argparse
 import json
@@ -379,94 +361,22 @@ def check_presets():
     if not os.path.isdir(td):
         print("error: %s is missing - the repo checkout looks incomplete." % td)
         return False
-    files = sorted(n for n in os.listdir(td) if n.startswith("Prompt_") and n.endswith(".txt"))
+    import speed_protocol
+    with open(CONFIG_PATH,encoding='utf8') as fh:
+        hashes=json.load(fh)['inference-speed']['workload_hashes']
+    files = sorted(hashes)
     if not files:
         print("warning: no Prompt_*_tkn.txt presets found under test-data/.")
         return False
     for n in files:
-        size = os.path.getsize(os.path.join(td, n))
+        path=os.path.join(td,n)
+        if not os.path.isfile(path) or speed_protocol.prompt_hash(path)!=hashes[n]:
+            print('error: missing or modified shared workload:',n);return False
+        size = os.path.getsize(path)
         shown = "%d MB" % (size >> 20) if size >= (1 << 20) else "%d KB" % (size >> 10)
         print("  %s (%s)" % (n, shown))
     print("%d preset(s) present - ok" % len(files))
     return True
-
-
-# ------------------------------------------------------------ model files ----
-
-def hf_check_file(url):
-    """HEAD-check a Hugging Face URL.
-    Returns ("ok", MB) | ("not-found", None) for an explicit 404 | ("unknown", None)
-    when the network or headers gave no answer."""
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "llm-community-benchmarks-setup"},
-                                     method="HEAD")
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            return "ok", int(resp.headers.get("Content-Length", 0)) >> 20
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            return "not-found", None
-        return "unknown", None
-    except (urllib.error.URLError, socket.timeout, OSError, ValueError):
-        return "unknown", None
-
-
-def check_models():
-    """Report the state of every pinned model file (single source: config).
-
-    Nothing is downloaded here - run_benchmark.py fetches your tier's file on
-    demand with resume support. This step tells you up front what is already in
-    tools/models/ and exactly where to get the rest; a pin that 404s on
-    Hugging Face is reported as a stale name (fix it via issue + PR)."""
-    step("model files (pinned GGUFs)")
-    try:
-        with open(CONFIG_PATH, "r", encoding="utf-8") as fh:
-            tcfg = json.load(fh).get(TYPE_KEY, {})
-    except (OSError, ValueError) as exc:
-        print("error: cannot read %s (%s) - the repo checkout looks incomplete." % (CONFIG_PATH, exc))
-        return False
-    models = tcfg.get("models", {})
-    if not models:
-        print("warning: no model entries found in config/benchmark_types.json.")
-        return True
-
-    missing_any = False
-    broken = []
-    for model_id, mdef in models.items():
-        repo = mdef.get("model_repo") or ""
-        recipes = mdef.get("recipes", {})
-        if not repo or not recipes:
-            print("%s: config entry incomplete (needs 'model_repo' + per-tier 'file')." % model_id)
-            missing_any = True
-            continue
-        print("%s - source: https://huggingface.co/%s" % (model_id, repo))
-        seen = set()  # several tiers may share one file; report each once
-        # A split GGUF requires every shard, including the separate Engram data.
-        files = [fname for recipe in recipes.values()
-                 for fname in (recipe.get("shards") or [recipe.get("file")])]
-        for fname in files:
-            if not fname or fname in seen:
-                continue
-            seen.add(fname)
-            path = os.path.join(MODELS_DIR, fname)
-            if os.path.isfile(path):
-                print("  [have   ] %s (%d MB)" % (fname, os.path.getsize(path) >> 20))
-                continue
-            url = "https://huggingface.co/%s/resolve/main/%s" % (repo, fname)
-            status, size = hf_check_file(url)
-            if status == "not-found":
-                broken.append(fname)
-                print("  [stale  ] %s - NOT FOUND on Hugging Face (HTTP 404); the pinned name is wrong." % fname)
-                print("             Fix via issue + PR to config/benchmark_types.json. URL checked: %s" % url)
-            else:
-                missing_any = True
-                print("  [missing] %s%s - downloaded automatically by run_benchmark.py when you pick that tier,"
-                      % (fname, " (~%d MB)" % size if size else ""))
-                print("             or grab it now: %s" % url)
-    if missing_any:
-        print("Those files are the only remaining downloads; they land in tools/models/ (gitignored).")
-    elif not broken:
-        print("All pinned model files present - you are fully set up.")
-    return not broken
 
 
 # -------------------------------------------------------------------- main ---
@@ -474,6 +384,7 @@ def check_models():
 def main(argv=None):
     _safe_streams()
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    ap.add_argument("--install-llama-cpp", action="store_true", help="optional llama.cpp installer; not required for benchmarks")
     ap.add_argument("--build", choices=["auto", "cuda", "cpu"], default="auto",
                     help="llama.cpp build to install (default: auto - CUDA if nvidia-smi is present)")
     ap.add_argument("--force-download", action="store_true",
@@ -482,14 +393,14 @@ def main(argv=None):
 
     print("llm-community-benchmarks setup (repo root: %s)" % ROOT)
     ok_python = check_python()
-    ok_llama = install_llama_cpp(args.force_download, args.build)
+    ok_llama = install_llama_cpp(args.force_download, args.build) if args.install_llama_cpp else True
     ok_presets = check_presets()
-    ok_models = check_models()
+
 
     print()
-    if ok_python and ok_llama and ok_presets and ok_models:
+    if ok_python and ok_llama and ok_presets:
         print("Setup complete. Next step:")
-        print("    python scripts/run_benchmark.py")
+        print("    See README.md: configure your chosen engine, then run scripts/run_benchmark.py --help")
         return 0
     print("Setup finished with problems - see notes above.")
     return 1

@@ -1,0 +1,9 @@
+﻿{
+  "model_family": "qwen4-35b-a3b",
+  "contributor": "your-github-name",
+  "tool": {"name": "Basalt + common streaming probe", "version": "v0.7.1"},
+  "variant": {"quantization": "NVFP4", "repo_id": "jesdga/Qwen4-35B-A3B-Basalt", "file": "Qwen4-35B-A3B-NVFP4.basalt", "revision": "3d1e574e197542d0609eb1a29729cdb6e8498602"},
+  "hardware": {"gpu": "NVIDIA GeForce RTX 5090 (32 GB)", "memory_kind": "dedicated", "vram_gb": 32, "ram_gb": 128, "driver": "621.47", "os": "Windows 11"},
+  "settings": {"engine": "basalt", "context_length": 240000, "kv_cache_quant": "int8", "speculation": "mtp", "spec_window": 8, "thinking_enabled": false, "ple_io": "ram", "request_extras": {"chat_template_kwargs": {"enable_thinking": false}}},
+  "comment": "Replace every example value with your actual configuration."
+}

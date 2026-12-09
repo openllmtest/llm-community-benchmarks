@@ -31,6 +31,7 @@ import math
 import os
 import re
 import sys
+import speed_protocol
 
 # ids must end in a 6-char random suffix so contributors never reason about collisions by hand (see schema)
 ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9.]+)*-[0-9a-f]{6}$")
@@ -44,14 +45,14 @@ RAW_FILE_RE = re.compile(r"^[A-Za-z0-9._-]+\.txt$")
 ALLOWED_FIELDS = {
     "result_id", "benchmark_type", "model_family", "contributor", "date",
     "tool", "protocol_version", "variant", "hardware", "settings",
-    "metrics", "comment", "raw_output_file", "supersedes", "notes",
+    "metrics", "comment", "raw_output_file", "supersedes", "notes", "measurements",
 }
 
 MAX_FUTURE_DAYS = 1
 
 
 def is_number(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    return speed_protocol.number(value)
 
 
 def snap_vram_gb(gb):
@@ -142,16 +143,23 @@ def load_type_requirements(root):
     with open(cfg_path, "r", encoding="utf-8") as fh:
         raw = json.load(fh)
     out = {}
-    for tname, tcfg in raw.items():
+    def requirements(tcfg):
         metric_keys = [m.get("key") for m in tcfg.get("metrics", []) if isinstance(m, dict) and m.get("key")]
         setting_keys = [s.get("key") for s in tcfg.get("settings_columns", []) if isinstance(s, dict) and s.get("key")]
         tiers = [t for t in tcfg.get("tiers", []) if isinstance(t, dict) and t.get("name")]
         models_raw = tcfg.get("models") if isinstance(tcfg.get("models"), dict) else {}
-        out[tname] = {"metrics": metric_keys, "settings": setting_keys,
+        return {"metrics": metric_keys, "settings": setting_keys,
                       "tiers": tiers, "models": models_raw,
                       "protocol_version": tcfg.get("protocol_version"),
                       "legacy_protocol_versions": tcfg.get("legacy_protocol_versions", []),
-                      "protocol_settings": tcfg.get("protocol_settings", {})}
+                      "protocol_settings": tcfg.get("protocol_settings", {}),
+                      "workloads": tcfg.get("workloads", {}), "workload_hashes": tcfg.get("workload_hashes", {})}
+    for tname, tcfg in raw.items():
+        out[tname] = requirements(tcfg)
+    archive = os.path.join(root, "config", "legacy_inference_speed_v1.1.json")
+    if "inference-speed" in out and os.path.isfile(archive):
+        with open(archive, encoding="utf-8") as fh:
+            out["inference-speed"]["legacy"] = requirements(json.load(fh))
     return out
 
 
@@ -243,6 +251,13 @@ def check_type_requirements(data, path, type_req):
     if current_version and version not in [current_version] + req.get("legacy_protocol_versions", []):
         errors.append("%s: unsupported protocol version %r for '%s'" %
                       (data.get("result_id", "?"), version, tname))
+    if tname == "inference-speed" and version == speed_protocol.VERSION:
+        if folder_band is not None:
+            errors.append("%s: v1.2 results belong directly under results/ (no tier folders)" % data.get("result_id", "?"))
+        errors.extend("%s: %s" % (data.get("result_id", "?"), msg) for msg in speed_protocol.validate(data, req.get("workloads", {}), req.get('workload_hashes',{})))
+        return errors, []
+    if tname == "inference-speed" and version in ("1.0", "1.1") and req.get("legacy"):
+        req = req["legacy"]
 
     metrics = data.get("metrics") or {}
     for key in req["metrics"]:
@@ -402,6 +417,8 @@ def validate_file(path, today=None):
             errors.append("%s: 'raw_output_file' must look like '<result_id>.raw.txt'" % fid)
         elif kind == "results" and not os.path.isfile(os.path.join(os.path.dirname(path), raw)):
             errors.append("%s: raw output file '%s' not found next to the result" % (fid, raw))
+        elif kind == 'results' and data.get('protocol_version') == speed_protocol.VERSION and os.path.getsize(os.path.join(os.path.dirname(path),raw)) == 0:
+            errors.append('%s: raw evidence is empty' % fid)
 
     sup = data.get("supersedes")
     if sup is not None:
@@ -409,10 +426,10 @@ def validate_file(path, today=None):
             errors.append("%s: 'supersedes' must be a valid result_id" % fid)
         elif kind == "results":
             # the superseded file may live in any tier subfolder of this model's results/ tree
-            parts = [p for p in path.replace(os.sep, "/").split("/") if p]
             found = False
-            if "results" in parts:
-                root_dir = os.path.join(*parts[:parts.index("results") + 1])
+            root_dir = os.path.dirname(path)
+            if _lb is not None:root_dir=os.path.dirname(root_dir)
+            if os.path.basename(root_dir) == 'results':
                 candidates = [root_dir]
                 try:
                     candidates += [os.path.join(root_dir, d) for d in sorted(os.listdir(root_dir))
@@ -518,11 +535,20 @@ def check_additions(diff_text, root, type_req=None):
         parts = [p for p in path.replace("\\", "/").split("/") if p]
         lay = layout_parts(path)
         under_results = lay is not None and lay[2] == "results"
-        if path == "LEADERBOARD.md" and status != "A":
-            errors.append(
-                "LEADERBOARD.md: generated file, do not edit it directly "
-                "(it is regenerated automatically on merge)"
-            )
+        if path.replace('\\','/').startswith('benchmarks/inference-speed/test-data/Prompt_') and path.endswith('.txt') and status != 'A':
+            errors.append("%s: existing protocol prompt is immutable; add a new workload instead" % path)
+        # Generated files may be included when they exactly match the generator.
+        if path in ("LEADERBOARD.md", "LEADERBOARD.html"):
+            if status == "D":
+                errors.append("%s: generated leaderboard must not be deleted" % path)
+            else:
+                import generate_leaderboard as board
+                cfg = board.load_config(root)
+                expected = board.render(cfg, root)[0] if path.endswith(".md") else board.render_html(cfg, root)
+                try:
+                    with open(os.path.join(root,path), encoding="utf-8") as fh:
+                        if fh.read() != expected: errors.append("%s: regenerate using scripts/generate_leaderboard.py" % path)
+                except OSError as exc: errors.append(str(exc))
         if under_results:
             if status in ("M", "D", "R", "T", "U"):
                 errors.append(
@@ -539,6 +565,8 @@ def check_additions(diff_text, root, type_req=None):
         errs, data = validate_file(fp)
         errors.extend(errs)
         if data is not None:
+            if data.get("benchmark_type") == "inference-speed" and data.get("protocol_version") != speed_protocol.VERSION:
+                errors.append("%s: new submissions must use protocol v%s" % (data.get("result_id"), speed_protocol.VERSION))
             req_errors, req_warnings = check_type_requirements(data, fp, type_req)
             errors.extend(req_errors)
             warnings.extend(req_warnings)

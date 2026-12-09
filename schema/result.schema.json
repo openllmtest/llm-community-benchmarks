@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/llm-community-benchmarks/schemas/result.schema.json",
   "title": "Benchmark result",
-  "description": "Schema for one benchmark run contributed under benchmarks/{type}/{model}/results/<tier-or-unranked>/<result_id>.json (one subfolder per pinned VRAM tier plus unranked; types without tiers put files directly in results/). The file name must equal <result_id>.json. Results are append-only: never edit a merged file, add a new one with 'supersedes' instead.",
+  "description": "Append-only benchmark result; new results live directly in benchmarks/{type}/{model}/results/. Older tier folders are preserved unchanged.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -45,7 +45,9 @@
     "tool": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "properties": {
         "name": {
           "type": "string",
@@ -65,7 +67,9 @@
     "variant": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["quantization"],
+      "required": [
+        "quantization"
+      ],
       "properties": {
         "quantization": {
           "type": "string",
@@ -82,22 +86,39 @@
         "shards": {
           "type": "array",
           "minItems": 1,
-          "items": { "type": "string", "minLength": 1 },
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
           "description": "Ordered repository-relative GGUF shard paths for a split model, including the first shard. Required for ranked runs when pinned by the model recipe."
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact source revision or model commit, where known."
         }
       }
     },
     "hardware": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["gpu"],
+      "required": [
+        "gpu"
+      ],
       "properties": {
         "cpu": {
           "type": "string",
           "description": "CPU model (optional - not used for ranking), e.g. AMD Ryzen 9 7950X."
         },
         "gpu": {
-          "oneOf": [{ "type": "string" }, { "type": "null" }],
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
           "description": "GPU type (include VRAM) - the one required hardware fact, e.g. NVIDIA RTX 3090 (24 GB). null for CPU-only runs."
         },
         "ram_gb": {
@@ -108,23 +129,41 @@
         "vram_gb": {
           "type": "number",
           "exclusiveMinimum": 0,
-          "description": "GPU VRAM in GB, recorded as the card's marketed class (a '32 GB' card that reports 31.9 counts as 32; unified memory on systems like the NVIDIA DGX Spark counts too; multi-GPU rigs: combined total). It decides which pinned tier this result can rank in (low-end = 16 / med-end = 24 / high-end = 32 / time-traveler > 32)."
+          "description": "Marketed dedicated GPU VRAM in GB; shared/unified memory is recorded in ram_gb with memory_kind=unified."
         },
         "os": {
           "type": "string",
           "description": "Operating system and version, e.g. Windows 11 / Ubuntu 24.04."
+        },
+        "memory_kind": {
+          "type": "string",
+          "enum": [
+            "dedicated",
+            "unified",
+            "cpu"
+          ]
+        },
+        "driver": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gpu_count": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
     "settings": {
       "type": "object",
-      "description": "Runtime settings relevant to comparability. Which keys are REQUIRED per benchmark type is defined by config/benchmark_types.json (inference-speed requires: n_gpu_layers, context_length, kv_cache_quant, mtp_enabled; ranked rows must also reproduce their VRAM tier's pinned recipe, e.g. spec_draft_n_max + flash_attn for qwen3.8-27b). For protocol v1.1, settings.token_count_method must be usage.completion_tokens. Record the values you ACTUALLY ran. `prompt_tokens` (nominal prompt size of the prompt preset in tokens) is recommended for inference-speed runs.",
+      "description": "Actual engine, context, KV, speculation and workload; protocol v1.2 standardizes measurement, not configuration. See config and PROTOCOL.md.",
       "additionalProperties": true
     },
     "metrics": {
       "type": "object",
       "minProperties": 1,
-      "additionalProperties": { "type": "number" },
+      "additionalProperties": {
+        "type": "number"
+      },
       "description": "Numeric metrics named by the PROTOCOL.md of the benchmark type. Only numbers, so results stay comparable and sortable."
     },
     "comment": {
@@ -146,6 +185,256 @@
       "type": "string",
       "maxLength": 500,
       "description": "Optional longer free text: ambient conditions, why this supersedes an earlier entry. Not shown as a leaderboard column."
+    },
+    "measurements": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt_tokens",
+          "completion_tokens",
+          "ttft_s",
+          "decode_tps",
+          "cached_tokens",
+          "streamed_chunks"
+        ],
+        "properties": {
+          "prompt_tokens": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 400
+          },
+          "ttft_s": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "decode_tps": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "cached_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "streamed_chunks": {
+            "type": "integer",
+            "minimum": 2
+          }
+        }
+      }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "protocol_version": {
+            "const": "1.2"
+          }
+        },
+        "required": [
+          "protocol_version"
+        ]
+      },
+      "then": {
+        "required": [
+          "measurements",
+          "variant",
+          "settings",
+          "raw_output_file"
+        ],
+        "properties": {
+          "tool": {
+            "required": [
+              "name",
+              "version"
+            ]
+          },
+          "variant": {
+            "required": [
+              "quantization",
+              "repo_id",
+              "file"
+            ]
+          },
+          "hardware": {
+            "required": [
+              "gpu",
+              "memory_kind",
+              "driver",
+              "os"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "memory_kind": {
+                      "const": "dedicated"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "vram_gb"
+                  ],
+                  "properties": {
+                    "gpu": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "memory_kind": {
+                      "const": "unified"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "ram_gb"
+                  ],
+                  "properties": {
+                    "gpu": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "memory_kind": {
+                      "const": "cpu"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "ram_gb"
+                  ],
+                  "properties": {
+                    "gpu": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "settings": {
+            "required": [
+              "engine",
+              "context_length",
+              "kv_cache_quant",
+              "speculation",
+              "thinking_enabled",
+              "prompt_preset",
+              "prompt_sha256",
+              "cache_evidence",
+              "token_count_method",
+              "concurrent_requests",
+              "prompt_cache_disabled",
+              "repetitions",
+              "generation_limit"
+            ],
+            "properties": {
+              "engine": {
+                "type": "string",
+                "minLength": 1
+              },
+              "context_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "kv_cache_quant": {
+                "type": "string",
+                "minLength": 1
+              },
+              "speculation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "thinking_enabled": {
+                "type": "boolean"
+              },
+              "prompt_preset": {
+                "type": "string"
+              },
+              "prompt_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "cache_evidence": {
+                "enum": [
+                  "reported-zero",
+                  "server-config"
+                ]
+              },
+              "token_count_method": {
+                "const": "usage.completion_tokens"
+              },
+              "concurrent_requests": {
+                "const": 1
+              },
+              "prompt_cache_disabled": {
+                "const": true
+              },
+              "repetitions": {
+                "const": 3
+              },
+              "generation_limit": {
+                "const": 400
+              }
+            }
+          },
+          "metrics": {
+            "required": [
+              "token_generation_tps",
+              "ttft_s",
+              "prompt_tokens_actual",
+              "completion_tokens_actual",
+              "prefill_tps_estimate"
+            ],
+            "properties": {
+              "token_generation_tps": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "ttft_s": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "prefill_tps_estimate": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "prompt_tokens_actual": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "completion_tokens_actual": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
