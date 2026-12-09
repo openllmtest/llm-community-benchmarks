@@ -7,7 +7,7 @@ only when the content actually changes.
 
 Current inference-speed results are one table, sorted by observed median decode
 speed, with a self-contained HTML filter/sort view. Compatible v1.1 runs remain
-visible; v1.0 chunk counts are excluded. No active hardware tiers or forced
+visible; v1.0 rows are shown without ranking their chunk counts as token rates. No active hardware tiers or forced
 engine recipes. Existing result paths are preserved. Superseded rows are hidden.
 Other benchmark types may retain their own configured presentation.
 
@@ -22,6 +22,7 @@ import json
 import math
 import os
 import re
+import statistics
 import sys
 from html import escape
 
@@ -317,35 +318,90 @@ def flat_setting_cell(v):
     return str(v)
 
 
-STACK_HEADERS = ["Decode t/s", "GPU", "Memory", "Engine", "Build", "GPU driver", "Model", "Quant", "Workload", "Input tokens", "Context", "KV", "Speculation", "Prefill est. t/s", "TTFT s", "Output tokens", "Contributor", "Date", "Protocol", "Thinking", "Comment"]
+STACK_HEADERS = ["Model", "Prefill est. t/s", "Decode t/s", "Peak decode t/s", "GPU", "Memory", "Engine", "Build", "GPU driver", "Quant", "Workload", "Input tokens", "Context", "KV", "Speculation", "TTFT s", "Output tokens", "Contributor", "Date", "Protocol", "Thinking", "Comment"]
+
+
+def compact_hardware(h):
+    """Short display labels; the result JSON retains all hardware details."""
+    kind = h.get('memory_kind')
+    if not kind and re.search(r'\bunified memory\b', h.get('gpu') or '', re.I):
+        kind = 'unified'
+    memory = h.get('ram_gb') if kind in ('unified', 'cpu') else h.get('vram_gb')
+    if kind == 'unified' and not memory:
+        memory = h.get('vram_gb')  # Legacy submissions reported shared capacity here.
+    suffix = {'dedicated': 'ded.', 'unified': 'unif.', 'cpu': 'RAM'}.get(kind, '(?)')
+    mem = (fmt_num(memory) + 'GB ' + suffix) if memory else '(?)'
+    gpu = hardware_cell(h)
+    gpu = re.sub(r'\bNVIDIA\s+(?:GeForce\s+)?(?=RTX\b|GTX\b|GB10\b)', '', gpu, flags=re.I)
+    gpu = re.sub(r'\bGeForce\s+(?=RTX\b|GTX\b)', '', gpu, flags=re.I)
+    gpu = re.sub(r'\bAMD\s+(?=Radeon\b)', '', gpu, flags=re.I)
+    if memory and h.get('gpu'):
+        gpu = re.sub(r'\s*\(\s*' + re.escape(fmt_num(memory)) + r'\s*GB(?:\s+unified memory)?\s*\)', '', gpu, flags=re.I)
+    count = h.get('gpu_count', 1)
+    if is_rankable(count) and count > 1 and not re.search(r'\b\d+\s*[x×]\s*', gpu):
+        gpu = f'{count}x {gpu}'
+    return gpu, mem
+
+
+def peak_decode_cell(e):
+    """Fastest full measured repetition, not a rolling burst or native rate."""
+    d = e['data']
+    if d.get('protocol_version') == '1.2':
+        rates = [r.get('decode_tps') for r in d.get('measurements', [])]
+        if len(rates) == 3 and all(is_rankable(v) and math.isfinite(v) and v > 0 for v in rates):
+            return fmt_num(round(max(rates), 3))
+    elif d.get('protocol_version') == '1.1' and '_dir' in e:
+        # v1.1 saved the three actual-token rates in the companion transcript.
+        raw = d.get('raw_output_file')
+        if not raw or os.path.basename(raw) != raw:
+            return ''
+        try:
+            with open(os.path.join(e['_dir'], raw), encoding='utf-8-sig') as f:
+                matches = re.findall(r'^run ([123])/3 \| tokens (\d+) \| TTFT [\d.]+ s \| decode (\d+(?:\.\d+)?) tok/s \| prompt_tokens \d+ \| streamed_chunks \d+\s*$', f.read(), re.M)
+        except (OSError, UnicodeError):
+            return ''
+        if [m[0] for m in matches] == ['1', '2', '3'] and all(int(m[1]) > 0 for m in matches):
+            rates = [float(m[2]) for m in matches]
+            median = d.get('metrics', {}).get('token_generation_tps')
+            if is_rankable(median) and math.isclose(statistics.median(rates), median, abs_tol=0.05, rel_tol=0):
+                return fmt_num(max(rates))
+    return ''
 
 
 def stack_rows(entries, cfg):
     """One row per live actual run, independent of VRAM class or engine."""
     versions = {cfg.get("protocol_version"), *cfg.get("compatible_protocol_versions", [])}
-    valid = []
     for e in entries:
         d=e['data'];e['_historical']=d.get('protocol_version') not in versions;e['_band']=None
-        if not e['_historical']:valid.append(e)
     def key(e):
         d=e['data'];s=d.get('settings') or {};h=d.get('hardware') or {};m=d.get('metrics') or {}
-        return (-m.get('token_generation_tps',0), str(h.get('gpu') or '').lower(), str(s.get('engine') or d.get('tool',{}).get('name','')).lower(), str(h.get('driver','')), e['id'])
+        rate=m.get('token_generation_tps')
+        ranked=not e['_historical'] and is_rankable(rate)
+        return (not ranked, -rate if ranked else 0, str(h.get('gpu') or '').lower(), str(s.get('engine') or d.get('tool',{}).get('name','')).lower(), str(h.get('driver','')), e['id'])
     rows=[]
-    for e in sorted(valid,key=key):
+    for e in sorted(entries,key=key):
         d=e['data'];h=d.get('hardware') or {};s=d.get('settings') or {};m=d.get('metrics') or {};v=d.get('variant') or {};t=d.get('tool') or {}
-        engine=s.get('engine') or ('llama.cpp' if 'llama' in t.get('name','').lower() else t.get('name','unknown'))
-        kind=h.get('memory_kind') or 'unreported'; memory=h.get('ram_gb') if kind in ('unified','cpu') else h.get('vram_gb')
-        mem=(fmt_num(memory)+' GB '+kind) if memory else kind
+        engine=s.get('engine') or ('llama.cpp' if 'llama' in t.get('name','').lower() else t.get('name','unknown').split(' + ')[0])
+        gpu,mem=compact_hardware(h)
         preset=s.get('prompt_preset') or (f'Prompt_{s["prompt_tokens"]//1000}_000_tkn.txt' if isinstance(s.get('prompt_tokens'),int) else 'unknown')
         workload=next((f'{n//1000}K' for p,n in cfg.get('workloads',{}).items() if p==preset),preset)
         p=m.get('prompt_tokens_actual');ttft=m.get('ttft_s');estimate=m.get('prefill_tps_estimate')
         if estimate is None and is_rankable(p) and is_rankable(ttft) and ttft>0:estimate=p/ttft
-        spec=s.get('speculation') or ('mtp' if s.get('mtp_enabled') is True else 'off' if s.get('mtp_enabled') is False else 'unknown')
-        values=[fmt_num(m.get('token_generation_tps')),hardware_cell(h),mem,engine,t.get('version','unknown'),h.get('driver','unknown'),d.get('model_family',''),v.get('quantization','unknown'),workload,fmt_num(p),ctx_cell(d),kv_cell(d),spec,fmt_num(estimate),fmt_num(ttft),fmt_num(m.get('completion_tokens_actual')),d.get('contributor','?'),d.get('date',''),d.get('protocol_version',''),flat_setting_cell(s.get('thinking_enabled',False if d.get('protocol_version')=='1.1' else None)),d.get('comment','')]
+        spec=s.get('speculation') or s.get('speculative_algorithm') or ('mtp' if s.get('mtp_enabled') is True else 'off' if s.get('mtp_enabled') is False else 'unknown')
+        decode=m.get('token_generation_tps'); output=m.get('completion_tokens_actual'); comment=d.get('comment','') or ''
+        if e['_historical']:
+            # Old rates counted SSE chunks. Never present them as token throughput.
+            if d.get('protocol_version')=='1.0' and is_rankable(decode):
+                note=f'Legacy: {fmt_num(decode)} chunks/s.'
+                if s.get('prefix_cache_reuse'):note+=' Warm-cache TTFT.'
+                comment=(note+' '+comment).strip()
+            decode=estimate=None
+        values=[d.get('model_family',''),fmt_num(estimate),fmt_num(decode),peak_decode_cell(e),gpu,mem,engine,t.get('version','unknown'),h.get('driver','unknown'),v.get('quantization','unknown'),workload,fmt_num(p),ctx_cell(d),kv_cell(d),spec,fmt_num(ttft),fmt_num(output),d.get('contributor','?'),d.get('date',''),d.get('protocol_version',''),flat_setting_cell(s.get('thinking_enabled',False if d.get('protocol_version')=='1.1' else None)),comment]
+        values=['no-data' if value is None or str(value).strip().lower() in ('','unknown') else value for value in values]
         # Unit-test records need not have an on-disk path.
         path=result_rel_path(e) if '_dir' in e else ''
         rows.append((values,path))
-    return rows,len(entries)-len(valid)
+    return rows,sum(e['_historical'] for e in entries)
 
 
 def stack_table(rows):
@@ -353,8 +409,8 @@ def stack_table(rows):
     for values,path in rows:
         lines.append('<tr>')
         for i,value in enumerate(values):
-            rendered=html_escape(comment_cell(value) if i==20 else value)
-            if i==16 and path:rendered='<a href="'+html_escape(path)+'">'+rendered+'</a>'
+            rendered=html_escape(comment_cell(value) if STACK_HEADERS[i]=='Comment' else value)
+            if STACK_HEADERS[i]=='Contributor' and path:rendered='<a href="'+html_escape(path)+'">'+rendered+'</a>'
             lines.append('<td nowrap>'+rendered+'</td>')
         lines.append('</tr>')
     return lines+['</tbody></table>']
@@ -379,8 +435,8 @@ def render_type(tname, live_entries, config_entry):
 
     if config_entry.get('flat_leaderboard'):
         rows,historical=stack_rows(live_entries,config_entry)
-        lines.extend(['[Download/open the interactive leaderboard](LEADERBOARD.html) for sorting and filters. Filter by model and workload for like-for-like comparisons; prefill is estimated from input tokens / TTFT (legacy v1.1 uses the reported medians). Click a contributor to see the full result.',''])
-        if historical:lines.extend([f'_{historical} historical result(s) are preserved but excluded because v1.0 counted stream chunks, not tokens._',''])
+        lines.extend(['[Download/open the interactive leaderboard](LEADERBOARD.html) for sorting and filters. Filter by model and workload for like-for-like comparisons. Decode is the median; peak decode is the fastest full measured repetition, not an instantaneous burst. Prefill is estimated from input tokens / TTFT (legacy v1.1 uses the reported medians). Memory: ded. = dedicated, unif. = unified, (?) = unreported. Click a contributor to see the full result.',''])
+        if historical:lines.extend([f'_{historical} historical result(s) appear with no-data for incompatible token rates and sort below measured decode rates. v1.0 reported stream chunks, not tokens; original chunk rates appear in Comment. Missing measurements and metadata are marked no-data._',''])
         lines.extend(stack_table(rows) if rows else ['_No comparable measurements yet._']);lines.append('')
         return lines,warnings
 
@@ -521,7 +577,7 @@ def result_rel_path(rec):
         i = parts.index("benchmarks")
     except ValueError:
         return "results/" + rec["id"] + ".json"
-    return "/".join(parts[i + 1:] + [rec["id"] + ".json"])
+    return "/".join(parts[i:] + [rec["id"] + ".json"])
 
 
 def render_superseded(dead):
@@ -663,20 +719,21 @@ def render_html(config, root):
         if t:grouped.setdefault(t,{}).setdefault(path,[]).append({'id':d['result_id'],'data':d})
     live,_=resolve_live(grouped)
     cfg=config['inference-speed'];rows,historical=stack_rows([e for e in live if e['_type']=='inference-speed'],cfg)
-    head=''.join(f'<th><button data-col="{i}">{escape(h)}</button></th>' for i,h in enumerate(STACK_HEADERS))
+    numeric_headers = {'Decode t/s', 'Peak decode t/s', 'Prefill est. t/s', 'TTFT s', 'Input tokens', 'Output tokens', 'Context'}
+    head=''.join(f'<th><button data-col="{i}" data-numeric="{int(h in numeric_headers)}">{escape(h)}</button></th>' for i,h in enumerate(STACK_HEADERS))
     body=[]
     for values,path in rows:
         cells=[]
         for i,v in enumerate(values):
-            val=escape(str(v));cells.append(f'<td><a href="{escape(path,quote=True)}">{val}</a></td>' if i==16 and path else f'<td>{val}</td>')
+            val=escape(str(v));cells.append(f'<td><a href="{escape(path,quote=True)}">{val}</a></td>' if STACK_HEADERS[i]=='Contributor' and path else f'<td>{val}</td>')
         body.append('<tr>'+''.join(cells)+'</tr>')
-    filters=''.join(f'<label>{escape(STACK_HEADERS[i])}<select data-filter="{i}"><option value="">All</option></select></label>' for i in (1,2,3,4,5,6,7,8,12,19))
+    filters=''.join(f'<label>{escape(STACK_HEADERS[i])}<select data-filter="{i}"><option value="">All</option></select></label>' for i in (STACK_HEADERS.index(h) for h in ('Model','GPU','Memory','Engine','Build','GPU driver','Quant','Workload','Speculation','Thinking')))
     return '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLM Community Benchmarks</title>
-<style>body{font:15px system-ui,sans-serif;background:#f4f6f8;color:#152235;margin:0;padding:28px}h1{margin:0 0 10px}p{max-width:1000px;line-height:1.5}.filters{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}label{display:flex;flex-direction:column;font-size:12px;font-weight:650;gap:5px}select,input,button{font:inherit;padding:7px 10px;border:1px solid #c8d1dd;border-radius:5px;background:white;color:#152235}button{cursor:pointer}button:hover{background:#eaf1fa}.wrap{overflow:auto;background:white;border:1px solid #d5dde7;border-radius:8px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #e7ebf0}th{background:#edf2f7;position:sticky;top:0}th button{background:transparent;border:none;font-weight:700;font-size:13px;padding:0}tr:hover td{background:#f3f7fc}td:first-child{font-weight:750;color:#086f65}a{color:#075f9d}#count{color:#526373}</style></head><body>
-<h1>LLM Community Benchmarks</h1><p>Local inference stacks, sorted by median decode tokens/s. Choose the same model and workload for comparable speed. No hardware tiers or forced runtimes. Prefill is an estimate including request overhead; peak measurements are not ranked.</p>
-<div class="filters">'''+filters+'''<label>Search<input id="search" type="search" placeholder="Any text"></label><button id="reset">Reset filters</button></div><p id="count"></p><div class="wrap"><table id="board"><thead><tr>'''+head+'''</tr></thead><tbody>'''+''.join(body)+'''</tbody></table></div><p>'''+str(historical)+''' legacy v1.0 results excluded (chunk counts). Result links open original JSON; raw evidence is alongside it.</p>
-<script>(()=>{const tbody=document.querySelector('#board tbody'), rows=[...tbody.rows], selects=[...document.querySelectorAll('[data-filter]')], search=document.querySelector('#search');const text=(r,i)=>r.cells[i].textContent;for(const s of selects){for(const v of [...new Set(rows.map(r=>text(r,+s.dataset.filter)))].sort()){if(v){const o=document.createElement('option');o.value=v;o.textContent=v;s.append(o)}}}function filter(){let n=0;const q=search.value.toLowerCase();for(const r of rows){const show=selects.every(s=>!s.value||text(r,+s.dataset.filter)===s.value)&&r.textContent.toLowerCase().includes(q);r.hidden=!show;if(show)n++}document.querySelector('#count').textContent=n+' of '+rows.length+' results'}let column=0,descending=true;const numeric=new Set([0,9,10,13,14,15]);function sort(){rows.sort((a,b)=>{const x=text(a,column),y=text(b,column);return (descending?-1:1)*(numeric.has(column)?(Number(x)||0)-(Number(y)||0):x.localeCompare(y))});rows.forEach(r=>tbody.append(r));filter()}document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const c=+b.dataset.col;descending=c===column?!descending:numeric.has(c);column=c;sort()});selects.forEach(s=>s.onchange=filter);search.oninput=filter;document.querySelector('#reset').onclick=()=>{selects.forEach(s=>s.value='');search.value='';column=0;descending=true;sort()};sort()})();</script></body></html>\n'''
+<style>body{font:15px system-ui,sans-serif;background:#f4f6f8;color:#152235;margin:0;padding:28px}h1{margin:0 0 10px}p{max-width:1000px;line-height:1.5}.filters{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}label{display:flex;flex-direction:column;font-size:12px;font-weight:650;gap:5px}select,input,button{font:inherit;padding:7px 10px;border:1px solid #c8d1dd;border-radius:5px;background:white;color:#152235}button{cursor:pointer}button:hover{background:#eaf1fa}.wrap{overflow:auto;background:white;border:1px solid #d5dde7;border-radius:8px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #e7ebf0}th{background:#edf2f7;position:sticky;top:0}th button{background:transparent;border:none;font-weight:700;font-size:13px;padding:0}tr:hover td{background:#f3f7fc}td:nth-child(3){font-weight:750;color:#086f65}a{color:#075f9d}#count{color:#526373}</style></head><body>
+<h1>LLM Community Benchmarks</h1><p>Local inference stacks, sorted by median decode tokens/s. Choose the same model and workload for comparable speed. No hardware tiers or forced runtimes. Prefill is an estimate including request overhead; peak decode is the fastest complete repetition, not an instantaneous burst. Memory: ded. = dedicated, unif. = unified, (?) = unreported.</p>
+<div class="filters">'''+filters+'''<label>Search<input id="search" type="search" placeholder="Any text"></label><button id="reset">Reset filters</button></div><p id="count"></p><div class="wrap"><table id="board"><thead><tr>'''+head+'''</tr></thead><tbody>'''+''.join(body)+'''</tbody></table></div><p>'''+str(historical)+''' historical results shown with no-data for incompatible token rates (v1.0 counted stream chunks). Original chunk rates are in Comment; missing data is marked no-data. Result links open original JSON; raw evidence is alongside it.</p>
+<script>(()=>{const tbody=document.querySelector('#board tbody'), rows=[...tbody.rows], selects=[...document.querySelectorAll('[data-filter]')], search=document.querySelector('#search');const text=(r,i)=>r.cells[i].textContent;for(const s of selects){for(const v of [...new Set(rows.map(r=>text(r,+s.dataset.filter)))].sort()){if(v){const o=document.createElement('option');o.value=v;o.textContent=v;s.append(o)}}}function filter(){let n=0;const q=search.value.toLowerCase();for(const r of rows){const show=selects.every(s=>!s.value||text(r,+s.dataset.filter)===s.value)&&r.textContent.toLowerCase().includes(q);r.hidden=!show;if(show)n++}document.querySelector('#count').textContent=n+' of '+rows.length+' results'}const buttons=[...document.querySelectorAll('[data-col]')], defaultColumn=+buttons.find(b=>b.textContent==='Decode t/s').dataset.col, numeric=new Set(buttons.filter(b=>b.dataset.numeric==='1').map(b=>+b.dataset.col));let column=defaultColumn,descending=true;function sort(){rows.sort((a,b)=>{const x=text(a,column),y=text(b,column);if(numeric.has(column)){const missingX=x==='no-data'||x===''||!Number.isFinite(Number(x)),missingY=y==='no-data'||y===''||!Number.isFinite(Number(y));if(missingX||missingY)return Number(missingX)-Number(missingY);return (descending?-1:1)*(Number(x)-Number(y))}return (descending?-1:1)*x.localeCompare(y)});rows.forEach(r=>tbody.append(r));filter()}document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const c=+b.dataset.col;descending=c===column?!descending:numeric.has(c);column=c;sort()});selects.forEach(s=>s.onchange=filter);search.oninput=filter;document.querySelector('#reset').onclick=()=>{selects.forEach(s=>s.value='');search.value='';column=defaultColumn;descending=true;sort()};sort()})();</script></body></html>\n'''
 
 
 README_BEGIN = "<!-- leaderboard:begin -->"

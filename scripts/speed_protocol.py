@@ -30,6 +30,10 @@ def medians(runs):
     }
 
 
+def peak_decode(runs):
+    return round(max(r["decode_tps"] for r in runs), 3)
+
+
 def validate(data, workloads, hashes=None):
     errors = []
     def require(condition, message):
@@ -85,4 +89,7 @@ def validate(data, workloads, hashes=None):
         if not isinstance(m,dict):return errors+['metrics must be an object']
         for key,expected in measured.items():
             require(number(m.get(key)) and math.isclose(m[key],expected,abs_tol=.0015,rel_tol=0), f"metrics.{key} does not equal the median of the three measurements ({expected})")
+        if 'peak_decode_tps' in m:
+            expected = peak_decode(runs)
+            require(number(m['peak_decode_tps']) and math.isclose(m['peak_decode_tps'], expected, abs_tol=.0015, rel_tol=0), f"metrics.peak_decode_tps does not equal the fastest measured repetition ({expected})")
     return errors

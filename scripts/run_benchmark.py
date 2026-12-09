@@ -106,6 +106,7 @@ def run(args):
         print(f'Run {i}/3: {r["prompt_tokens"]} input, {r["completion_tokens"]} output, {r["decode_tps"]:.3f} t/s, {r["ttft_s"]:.3f}s TTFT, cached={r["cached_tokens"]}')
         raw.extend([f'\nRun {i} measurement: '+json.dumps(r), 'SSE:']+events)
     d['measurements']=runs; d['metrics']=protocol.medians(runs)
+    d['metrics']['peak_decode_tps']=protocol.peak_decode(runs)
     d['settings']['cache_evidence']='reported-zero' if all(r['cached_tokens']==0 for r in runs) else 'server-config'
     for field,out in [('prompt_per_second','native_prefill_tps'),('predicted_per_second','native_decode_tps')]:
         vals=[(t or {}).get(field) for t in native]

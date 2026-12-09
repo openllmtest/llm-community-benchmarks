@@ -28,6 +28,12 @@ def fixture():
 
 class ProtocolTests(unittest.TestCase):
     def assert_valid(self,d):self.assertEqual(protocol.validate(d,CFG['workloads'],CFG['workload_hashes']),[])
+    def test_optional_peak_matches_fastest_repetition(self):
+        d=fixture();self.assert_valid(d)
+        self.assertEqual(protocol.peak_decode(d['measurements']),440)
+        d['metrics']['peak_decode_tps']=440;self.assert_valid(d)
+        d['metrics']['peak_decode_tps']=1103
+        self.assertTrue(any('peak_decode_tps' in e for e in protocol.validate(d,CFG['workloads'])))
     def test_arbitrary_engine_and_unified_memory(self):
         d=fixture();self.assert_valid(d);d['settings'].update(engine='vllm',speculation='eagle',thinking_enabled=True,request_extras={});d['tool']['version']='custom-build';d['variant'].update(quantization='FP8',repo_id='custom/model',file='model.safetensors');d['hardware']={'gpu':'GB10','memory_kind':'unified','ram_gb':128,'driver':'unknown','os':'Linux'};self.assert_valid(d)
     def test_cpu_only(self):
@@ -93,19 +99,56 @@ class ProbeTests(unittest.TestCase):
             a=argparse.Namespace(metadata=str(meta),preset=PRESET,confirm_isolated=True,server_log=str(log),url='http://unused/v1',model_id='alias',api_key_env=None)
             measurement=fixture()['measurements'][0]
             with mock.patch.object(runner,'ROOT',r),mock.patch.object(runner,'PRESETS',p),mock.patch.object(runner,'stream_chat',return_value=(measurement,['data: {}'],None)) as probe:
-                d=runner.run(a);self.assertEqual(probe.call_count,4);out=r/'benchmarks/inference-speed'/d['model_family']/'results';self.assertTrue((out/(d['result_id']+'.json')).is_file());self.assertTrue((out/d['raw_output_file']).is_file());self.assertEqual(d['metrics']['token_generation_tps'],440)
+                d=runner.run(a);self.assertEqual(probe.call_count,4);out=r/'benchmarks/inference-speed'/d['model_family']/'results';self.assertTrue((out/(d['result_id']+'.json')).is_file());self.assertTrue((out/d['raw_output_file']).is_file());self.assertEqual(d['metrics']['token_generation_tps'],440);self.assertEqual(d['metrics']['peak_decode_tps'],440)
 
 
 class BoardTests(unittest.TestCase):
-    def test_one_table_legacy_v11_included_v10_excluded_and_sort(self):
+    def test_compact_hardware_labels(self):
+        h={'gpu':'NVIDIA GeForce RTX 5090 (32 GB)','vram_gb':32,'memory_kind':'dedicated'}
+        self.assertEqual(board.compact_hardware(h),('RTX 5090','32GB ded.'))
+        h.pop('memory_kind');self.assertEqual(board.compact_hardware(h),('RTX 5090','32GB (?)'))
+        self.assertEqual(board.compact_hardware({'gpu':'GB10','ram_gb':128,'memory_kind':'unified'}),('GB10','128GB unif.'))
+        self.assertEqual(board.compact_hardware({'gpu':'NVIDIA GB10 (128 GB unified memory)','vram_gb':128}),('GB10','128GB unif.'))
+        self.assertEqual(board.compact_hardware({'gpu':'GB10'}),('GB10','(?)'))
+        self.assertEqual(board.compact_hardware({'gpu':'RTX 5090','vram_gb':64,'memory_kind':'dedicated','gpu_count':2}),('2x RTX 5090','64GB ded.'))
+        self.assertEqual(board.compact_hardware({'ram_gb':64,'memory_kind':'cpu'}),('CPU only','64GB RAM'))
+    def test_model_first_peak_from_saved_evidence_and_result_links(self):
+        self.assertEqual(board.STACK_HEADERS[:6],['Model','Prefill est. t/s','Decode t/s','Peak decode t/s','GPU','Memory'])
+        known={'be1db8','abc042','8cfe2a','b370db','a284a2','9a2888','eca743'}
+        rows=[]
+        for path,d in board.collect_results(str(ROOT)):
+            if d['result_id'].rsplit('-',1)[-1] in known:
+                rows.append({'id':d['result_id'],'data':d,'_dir':path})
+        values,_=board.stack_rows(rows,CFG)
+        self.assertEqual(len(values),7)
+        self.assertEqual([(v[2],v[3]) for v,_ in values], [('477.18','493.47'),('442.16','459.8'),('425.169','432.282'),('376.427','392.645'),('271.18','271.929'),('135.3','136.9'),('101.4','102.4')])
+        for _,path in values:self.assertTrue((ROOT/path).is_file(),path)
+        a=fixture();a['protocol_version']='1.1'
+        self.assertEqual(board.peak_decode_cell({'data':a}),'')
+    def test_one_table_legacy_v11_and_v10_included_unranked_and_sort(self):
         a=fixture();b=copy.deepcopy(a);b['protocol_version']='1.1';b['metrics']['token_generation_tps']=101.4;b['tool']['name']='llama-server';b['settings'].pop('engine');b['settings']['mtp_enabled']=False;c=copy.deepcopy(b);c['protocol_version']='1.0';c['metrics']['token_generation_tps']=999
-        entries=[{'id':str(i),'data':d,'_model':d['model_family']} for i,d in enumerate((b,c,a))];lines,warnings=board.render_type('inference-speed',entries,CFG);text='\n'.join(lines);self.assertEqual(text.count('<table>'),1);self.assertIn('101.4',text);self.assertNotIn('>999<',text);self.assertLess(text.index('>430<'),text.index('>101.4<'));self.assertIn('llama.cpp',text);self.assertFalse(warnings)
+        entries=[{'id':str(i),'data':d,'_model':d['model_family']} for i,d in enumerate((b,c,a))];lines,warnings=board.render_type('inference-speed',entries,CFG);text='\n'.join(lines);self.assertEqual(text.count('<table>'),1);self.assertIn('101.4',text);self.assertNotIn('>999<',text);self.assertIn('Legacy: 999 chunks/s.',text);self.assertIn('>no-data<',text);self.assertLess(text.index('>430<'),text.index('>101.4<'));self.assertIn('llama.cpp',text);self.assertFalse(warnings)
     def test_html_has_same_live_rows_and_filters(self):
         cfg=board.load_config(str(ROOT));html=board.render_html(cfg,str(ROOT));md=board.render(cfg,str(ROOT))[0];self.assertEqual(html.count('<tbody>'),1);self.assertEqual(md.count('<table>'),1)
         for label in ('GPU driver','Workload','Engine','Speculation','Thinking'):self.assertIn(label,html)
         self.assertIn('data-filter=',html)
         self.assertEqual(html.count('<tbody><tr>') ,1)
         self.assertEqual(html.count('<tr>')-1,md.count('<tr>')-1)
+    def test_legacy_gb10_rows_preserve_metadata_without_false_token_rates(self):
+        entries=[{'id':d['result_id'],'data':d,'_dir':path} for path,d in board.collect_results(str(ROOT)) if d['result_id'].rsplit('-',1)[-1] in ('e15f92','b7a371')]
+        rows,historical=board.stack_rows(entries,CFG)
+        self.assertEqual(historical,2)
+        self.assertEqual(len(rows),2)
+        cells=[dict(zip(board.STACK_HEADERS,values)) for values,_ in rows]
+        for cell in cells:
+            self.assertEqual(cell['GPU'],'GB10')
+            self.assertEqual(cell['Memory'],'128GB unif.')
+            for name in ('Prefill est. t/s','Decode t/s','Peak decode t/s','Input tokens','Output tokens','GPU driver'):
+                self.assertEqual(cell[name],'no-data')
+        sglang=next(cell for cell in cells if cell['Engine']=='SGLang')
+        self.assertEqual(sglang['Speculation'],'DFLASH')
+        self.assertIn('7.9 chunks/s',sglang['Comment'])
+        self.assertIn('Warm-cache TTFT',sglang['Comment'])
     def test_generated_output_deterministic(self):
         cfg=board.load_config(str(ROOT));self.assertEqual(board.render_html(cfg,str(ROOT)),board.render_html(cfg,str(ROOT)));self.assertEqual(board.render(cfg,str(ROOT))[0],board.render(cfg,str(ROOT))[0])
 
