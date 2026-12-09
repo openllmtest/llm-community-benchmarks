@@ -1,224 +1,112 @@
-"""Regression tests for model-specific inference-speed recipes (stdlib only)."""
-
+﻿"""Offline regression tests for the engine-neutral protocol. No live API or GPU use."""
+import argparse
 import copy
 import io
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest import mock
 
-import generate_leaderboard as leaderboard
+import generate_leaderboard as board
 import run_benchmark as runner
+import speed_protocol as protocol
 import validate_results as validator
 
-
-class Qwen4RecipeTests(unittest.TestCase):
-    model = "qwen4-35b-a3b"
-
-    def setUp(self):
-        self.cfg = runner.load_type_config()
-        self.model_cfg = self.cfg["models"][self.model]
-        self.recipe = self.model_cfg["recipes"]["high-end"]
-        self.result = self.make_result("high-end", 32)
-
-    def make_result(self, tier, vram):
-        recipe = self.model_cfg["recipes"][tier]
-        variant_keys = ("file", "quantization", "repo_id", "shards")
-        return {
-            "model_family": self.model,
-            "hardware": {"gpu": "test GPU", "vram_gb": vram},
-            "variant": {k: recipe[k] for k in variant_keys},
-            "settings": {k: v for k, v in recipe.items() if k not in variant_keys},
-        }
-
-    def assert_band(self, data, expected):
-        band, _ = validator.check_tier_conformance(
-            data, self.model, self.cfg["tiers"], self.model_cfg["recipes"])
-        self.assertEqual(band, expected)
-        self.assertEqual(leaderboard.conformance(data, self.model, self.cfg)[0], expected)
-
-    def test_all_four_tier_recipes_rank(self):
-        for tier, size, quant in (("low-end", 16, "UD-Q2_K_XL"),
-                                  ("med-end", 24, "UD-Q4_K_M"),
-                                  ("high-end", 32, "UD-Q4_K_M"),
-                                  ("time-traveler", 48, "Q8_0")):
-            with self.subTest(tier=tier):
-                result = self.make_result(tier, size)
-                self.assert_band(result, tier)
-                self.assertEqual(result["variant"]["quantization"], quant)
-                self.assertEqual(len(result["variant"]["shards"]), 2)
-                old = self.cfg["models"]["qwen3.8-27b"]
-                for key in ("context_length", "kv_cache_quant"):
-                    self.assertEqual(result["settings"][key], old["recipes"][tier][key])
-                self.assertEqual(self.model_cfg["presets"][tier], old["presets"][tier])
-        self.assertEqual(self.model_cfg["recipes"]["med-end"]["shards"], self.recipe["shards"])
-
-    def test_changed_expert_or_memory_settings_do_not_rank(self):
-        for key, value in (("expert_used_count", 4), ("n_cpu_moe", 1),
-                           ("engram_placement", "gpu"), ("mtp_enabled", True),
-                           ("prompt_tokens", 75000), ("lazy_mode", "off")):
-            with self.subTest(key=key):
-                result = copy.deepcopy(self.result)
-                result["settings"][key] = value
-                self.assert_band(result, None)
-
-    def test_missing_experts_and_different_quantizer_do_not_rank(self):
-        result = copy.deepcopy(self.result)
-        del result["settings"]["expert_used_count"]
-        self.assert_band(result, None)
-        result = copy.deepcopy(self.result)
-        result["variant"]["repo_id"] = "other/Qwen4-35B-A3B-GGUF"
-        self.assert_band(result, None)
-        result = copy.deepcopy(self.result)
-        result["variant"]["shards"] = result["variant"]["shards"][:1]
-        self.assert_band(result, None)
-
-    def test_high_end_recipe_does_not_rank_on_other_vram_tiers(self):
-        for size in (16, 24, 48):
-            result = copy.deepcopy(self.result)
-            result["hardware"]["vram_gb"] = size
-            self.assert_band(result, None)
-
-    def test_server_command_matches_recipe(self):
-        for recipe in self.model_cfg["recipes"].values():
-            args = runner.build_server_cmd("llama-server", recipe["file"], recipe, 8080)
-            expected = {"-c": str(recipe["context_length"]), "-ngl": "999", "-fa": "1",
-                    "--cache-type-k": recipe["kv_cache_quant"], "--cache-type-v": recipe["kv_cache_quant"],
-                    "--spec-type": "none", "--override-kv": "qwen4exp.expert_used_count=int:8",
-                    "--n-cpu-moe": str(recipe["n_cpu_moe"]), "--moe-cache-mib": "0",
-                    "--override-tensor": r"^per_layer_token_embd\.weight$=CPU",
-                    "--load-mode": "mmap", "--lazy-mode": "on", "--fit": "off"}
-            for flag, value in expected.items():
-                self.assertEqual(args[args.index(flag) + 1], value)
-            self.assertIn("--no-cache-prompt", args)
-            self.assertNotIn("--spec-draft-n-max", args)
-
-    def test_qwen38_command_keeps_mtp(self):
-        for recipe in self.cfg["models"]["qwen3.8-27b"]["recipes"].values():
-            args = runner.build_server_cmd("llama-server", recipe["file"], recipe, 8080)
-            self.assertEqual(args[args.index("--spec-type") + 1], "draft-mtp")
-            self.assertEqual(args[args.index("--spec-draft-n-max") + 1], "2")
-            self.assertNotIn("--override-kv", args)
-            self.assertNotIn("--fit", args)
-
-    def test_empty_leaderboard_shows_all_four_qwen4_tiers(self):
-        lines, warnings = leaderboard.render_type("inference-speed", [], self.cfg)
-        text = "\n".join(lines)
-        for tier in range(1, 5):
-            self.assertIn("qwen4-35b-a3b / T%d" % tier, text)
-        self.assertFalse(warnings)
-
-    def test_historical_protocol_values_are_not_rendered_on_the_current_leaderboard(self):
-        old = self.make_result("high-end", 32)
-        old.update(protocol_version="1.0", contributor="Tester",
-                   date="2026-12-07", metrics={"token_generation_tps": 62.3, "ttft_s": 23.3})
-        new = copy.deepcopy(old)
-        new.update(protocol_version="1.1", metrics={"token_generation_tps": 140.0, "ttft_s": 23.3})
-        new["settings"]["token_count_method"] = "usage.completion_tokens"
-        rows = [{"id": str(i), "_model": self.model, "data": d} for i, d in enumerate((old, new))]
-        lines, warnings = leaderboard.render_type("inference-speed", rows, self.cfg)
-        text = "\n".join(lines)
-        self.assertIn("T3 - high-end (32 GB) / v1.1", text)
-        self.assertNotIn("T3 - high-end (32 GB) / v1.0", text)
-        self.assertIn("<td nowrap>140</td>", text)
-        self.assertNotIn("<td nowrap>62.3</td>", text)
-        self.assertNotIn("<th nowrap>chunks/s</th>", text)
-        self.assertIn("1 historical result(s) are preserved", text)
-        self.assertTrue(rows[0]["_historical"])
-        self.assertFalse(rows[1]["_historical"])
-        self.assertFalse(warnings)
-
-    def test_current_protocol_requires_actual_token_count_method(self):
-        data = self.make_result("high-end", 32)
-        data.update(protocol_version="1.1", metrics={"token_generation_tps": 140.0, "ttft_s": 23.3})
-        path = str(Path(runner.ROOT) / "benchmarks/inference-speed" / self.model / "results/high-end/test.json")
-        requirements = validator.load_type_requirements(runner.ROOT)
-        errors, _ = validator.check_type_requirements(data, path, requirements)
-        self.assertTrue(any("token_count_method" in error for error in errors))
-        data["settings"]["token_count_method"] = "usage.completion_tokens"
-        self.assertFalse(validator.check_type_requirements(data, path, requirements)[0])
-        data["protocol_version"] = "1.0"
-        del data["settings"]["token_count_method"]
-        self.assertFalse(validator.check_type_requirements(data, path, requirements)[0])
-
-    def test_split_model_downloads_missing_shard_only_and_reuses_both(self):
-        files = self.recipe["shards"]
-        repo = self.recipe["repo_id"]
-        with tempfile.TemporaryDirectory() as tmp:
-            first, second = (Path(tmp) / f for f in files)
-            first.parent.mkdir(parents=True)
-            first.touch()
-
-            def fake_download(url, dest):
-                Path(dest).touch()
-                return True
-
-            with mock.patch.object(runner, "MODELS_DIR", tmp), \
-                    mock.patch.object(runner, "hf_size_mb", return_value=1), \
-                    mock.patch.object(runner, "ask_yn", return_value=True), \
-                    mock.patch.object(runner, "download_model", side_effect=fake_download) as download:
-                result = runner.resolve_model(self.recipe["file"], repo, None, files)
-                self.assertEqual(Path(result), first)
-                download.assert_called_once_with(runner.hf_url(repo, files[1]), str(second))
-                self.assertTrue(second.exists())
-                self.assertEqual(Path(runner.resolve_model(self.recipe["file"], repo, None, files)), first)
-                self.assertEqual(download.call_count, 1)
-
-    def test_local_split_model_requires_all_shards_and_first_shard_path(self):
-        files = self.recipe["shards"]
-        with tempfile.TemporaryDirectory() as tmp:
-            first, second = (Path(tmp) / Path(f).name for f in files)
-            first.touch()
-            with self.assertRaisesRegex(SystemExit, "missing GGUF shard"):
-                runner.resolve_model(self.recipe["file"], self.recipe["repo_id"], str(first), files)
-            second.touch()
-            self.assertEqual(Path(runner.resolve_model(self.recipe["file"], self.recipe["repo_id"], str(first), files)), first)
-            with self.assertRaisesRegex(SystemExit, "first shard"):
-                runner.resolve_model(self.recipe["file"], self.recipe["repo_id"], str(second), files)
+ROOT=Path(__file__).resolve().parents[1]
+CFG=board.load_config(str(ROOT))['inference-speed']
+PRESET='Prompt_120_000_tkn.txt'
 
 
-class ProbeTokenCountingTests(unittest.TestCase):
+def fixture():
+    d=json.loads((ROOT/'benchmarks/inference-speed/metadata.example.json').read_text(encoding='utf-8-sig'))
+    d['contributor']='Tester';d=runner.prepare(d,PRESET,CFG['workloads']);d['settings']['context_length']=240000;d['settings']['cache_evidence']='reported-zero'
+    d['measurements']=[{'prompt_tokens':120496,'completion_tokens':400,'ttft_s':t,'decode_tps':v,'cached_tokens':0,'streamed_chunks':200} for t,v in [(4.8,440),(5.0,420),(4.9,430)]]
+    d['metrics']=protocol.medians(d['measurements']);return d
+
+
+class ProtocolTests(unittest.TestCase):
+    def assert_valid(self,d):self.assertEqual(protocol.validate(d,CFG['workloads'],CFG['workload_hashes']),[])
+    def test_arbitrary_engine_and_unified_memory(self):
+        d=fixture();self.assert_valid(d);d['settings'].update(engine='vllm',speculation='eagle',thinking_enabled=True,request_extras={});d['tool']['version']='custom-build';d['variant'].update(quantization='FP8',repo_id='custom/model',file='model.safetensors');d['hardware']={'gpu':'GB10','memory_kind':'unified','ram_gb':128,'driver':'unknown','os':'Linux'};self.assert_valid(d)
+    def test_cpu_only(self):
+        d=fixture();d['hardware']={'gpu':None,'memory_kind':'cpu','ram_gb':64,'driver':'n/a','os':'Linux'};self.assert_valid(d)
+    def test_cache_reuse_rejected_and_missing_counter_explicit(self):
+        d=fixture();d['measurements'][0]['cached_tokens']=1;self.assertTrue(protocol.validate(d,CFG['workloads']))
+        d['measurements'][0]['cached_tokens']=None;self.assertTrue(protocol.validate(d,CFG['workloads']));d['settings']['cache_evidence']='server-config';self.assert_valid(d)
+    def test_false_medians_context_and_output_rejected(self):
+        for change in ('median','context','output','runs','nan','hash','extra'):
+            d=fixture()
+            if change=='median':d['metrics']['token_generation_tps']=900
+            elif change=='context':d['settings']['context_length']=120000
+            elif change=='output':d['measurements'][0]['completion_tokens']=401
+            elif change=='runs':d['measurements'].pop()
+            elif change=='nan':d['measurements'][0]['decode_tps']=float('nan')
+            elif change=='hash':d['settings']['prompt_sha256']='bad'
+            elif change=='extra':d['settings']['request_extras']={'max_tokens':100}
+            with self.subTest(change=change):self.assertTrue(protocol.validate(d,CFG['workloads'],CFG['workload_hashes']))
+    def test_pins_all_workload_files(self):
+        for name,digest in CFG['workload_hashes'].items():self.assertEqual(protocol.prompt_hash(runner.PRESETS/name),digest)
+    def test_no_tiers_and_new_flat_path(self):
+        d=fixture();req=validator.load_type_requirements(str(ROOT));path=ROOT/'benchmarks/inference-speed'/d['model_family']/'results'/f'{d["result_id"]}.json';self.assertFalse(validator.check_type_requirements(d,str(path),req)[0]);self.assertTrue(validator.check_type_requirements(d,str(path.parent/'high-end'/path.name),req)[0])
+    def test_real_legacy_files_immutable_and_valid(self):
+        req=validator.load_type_requirements(str(ROOT));old=[]
+        for f,kind in validator.result_files(str(ROOT)):
+            errs,d=validator.validate_file(f);self.assertFalse(errs,f);self.assertFalse(validator.check_type_requirements(d,f,req)[0],f)
+            if kind=='results' and d['protocol_version']=='1.1':old.append(Path(f))
+        self.assertTrue(old);rel=old[0].relative_to(ROOT).as_posix();errs,_,_=validator.check_additions('M\t'+rel+'\n',str(ROOT),req);self.assertTrue(any('immutable' in e for e in errs));errs,_,_=validator.check_additions('A\t'+rel+'\n',str(ROOT),req);self.assertTrue(any('new submissions' in e for e in errs))
+    def test_saved_basalt_receipts_match_actual_sse_usage(self):
+        suffixes=('dflash2-b370db','max-120000-abc042','max-250000-be1db8','mtp-8cfe2a','off-a284a2')
+        paths=[ROOT/'benchmarks/inference-speed/qwen4-35b-a3b/results'/f'2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-{suffix}.json' for suffix in suffixes]
+        self.assertEqual(len(paths),5)
+        for p in paths:
+            d=json.loads(p.read_text(encoding='utf8'));raw=(p.parent/d['raw_output_file']).read_text(encoding='utf8')
+            usage=[e['usage'] for line in raw.splitlines() if line.startswith('data: ') and line!='data: [DONE]' for e in [json.loads(line[6:])] if isinstance(e.get('usage'),dict) and e['usage'].get('completion_tokens',0)>0]
+            self.assertEqual(len(usage),3,p.name)
+            for measured,actual in zip(d['measurements'],usage):
+                self.assertEqual(measured['prompt_tokens'],actual['prompt_tokens']);self.assertEqual(measured['completion_tokens'],actual['completion_tokens']);self.assertEqual(measured['cached_tokens'],actual['prompt_tokens_details']['cached_tokens'])
+            self.assertNotIn('jazdz',raw.lower());self.assertNotIn('pjazdzyk',raw.lower())
+
+
+class ProbeTests(unittest.TestCase):
     @staticmethod
-    def sse(events):
-        return io.BytesIO(("".join("data: " + json.dumps(event) + "\n\n" for event in events)
-                           + "data: [DONE]\n\n").encode("utf-8"))
-
-    def test_grouped_content_uses_reported_completion_tokens_for_both_models(self):
-        for model in ("qwen3.8-27b", "qwen4-35b-a3b"):
-            with self.subTest(model=model):
-                probe = runner.load_probe_module(model)
-                events = [
-                    {"choices": [{"delta": {"role": "assistant"}}], "usage": None},
-                    {"choices": [{"delta": {"content": "one two three"}}]},
-                    {"choices": [{"delta": {"content": " four five six"}}]},
-                    {"choices": [{"delta": {}, "finish_reason": "length"}]},
-                    {"choices": [], "usage": {"completion_tokens": 6, "prompt_tokens": 120495}},
-                ]
-                with mock.patch.object(probe.urllib.request, "urlopen", return_value=self.sse(events)) as opener, \
-                        mock.patch.object(probe.time, "perf_counter", side_effect=[100.0, 123.3, 125.3]):
-                    result = probe.stream_chat("workload", 400, "http://127.0.0.1:8080")
-                self.assertEqual(result[0], 6)
-                self.assertAlmostEqual(result[1], 23.3)
-                self.assertAlmostEqual(result[2], 3.0)  # 6 tokens / 2 seconds, not 2 chunks / 2 seconds
-                self.assertEqual(result[3:], ("one two three four five six", 120495, 2))
-                payload = json.loads(opener.call_args.args[0].data)
-                self.assertTrue(payload["stream_options"]["include_usage"])
-                self.assertIn("prompt_tokens 120495 | streamed_chunks 2", probe.format_measured_run(1, result))
-
-    def test_missing_usage_never_falls_back_to_chunks(self):
-        probe = runner.load_probe_module("qwen4-35b-a3b")
-        events = [{"choices": [{"delta": {"content": "text"}}]}]
-        with mock.patch.object(probe.urllib.request, "urlopen", return_value=self.sse(events)), \
-                mock.patch.object(probe.time, "perf_counter", side_effect=[0.0, 1.0]):
-            with self.assertRaisesRegex(RuntimeError, "Refusing to count streamed chunks"):
-                probe.stream_chat("workload", 400, "http://127.0.0.1:8080")
-
-    def test_single_content_event_is_not_a_measurable_decode_run(self):
-        probe = runner.load_probe_module("qwen4-35b-a3b")
-        with self.assertRaisesRegex(RuntimeError, "did not stream enough content"):
-            probe.format_measured_run(1, (400, 20.0, 0.0, "text", 120495, 1))
+    def sse(events):return io.BytesIO((''.join('data: '+json.dumps(e)+'\n\n' for e in events)+'data: [DONE]\n\n').encode())
+    def test_grouped_sse_actual_tokens(self):
+        events=[{'choices':[{'delta':{'content':'one two three'}}]},{'choices':[{'delta':{'content':' four five six'}}]},{'choices':[],'usage':{'completion_tokens':6,'prompt_tokens':120496,'prompt_tokens_details':{'cached_tokens':0}}}]
+        opener=mock.Mock(return_value=self.sse(events));clock=mock.Mock(side_effect=[100.,123.,125.]);r,_,_=runner.stream_chat('http://unused/v1','alias','test',400,opener=opener,clock=clock);self.assertEqual(r['completion_tokens'],6);self.assertEqual(r['streamed_chunks'],2);self.assertEqual(r['decode_tps'],3);self.assertEqual(r['ttft_s'],23)
+        payload=json.loads(opener.call_args.args[0].data);self.assertTrue(payload['stream_options']['include_usage']);self.assertNotIn('chat_template_kwargs',payload)
+    def test_missing_usage_refuses(self):
+        opener=mock.Mock(return_value=self.sse([{'choices':[{'delta':{'content':'a'}}]},{'choices':[{'delta':{'content':'b'}}]}]));clock=mock.Mock(side_effect=[0.,1.,2.]);self.assertRaisesRegex(RuntimeError,'Missing server-reported',runner.stream_chat,'http://unused/v1','m','p',400,opener=opener,clock=clock)
+    def test_cache_hit_refuses(self):
+        ev=[{'choices':[{'delta':{'content':'a'}}]},{'choices':[{'delta':{'content':'b'}}]},{'usage':{'completion_tokens':2,'prompt_tokens':10,'prompt_tokens_details':{'cached_tokens':3}}}];self.assertRaisesRegex(RuntimeError,'cache was reused',runner.stream_chat,'http://unused/v1','m','p',400,opener=mock.Mock(return_value=self.sse(ev)),clock=mock.Mock(side_effect=[0.,1.,2.]))
+    def test_warmup_allows_single_event(self):
+        r,_,_=runner.stream_chat('http://unused/v1','m','warm up',40,opener=mock.Mock(return_value=self.sse([{'choices':[{'delta':{'content':'ok'}}]}])),clock=mock.Mock(side_effect=[0.,1.]),measured=False);self.assertIsNone(r)
+    def test_runner_requires_explicit_isolation_before_network(self):
+        a=argparse.Namespace(metadata=str(ROOT/'benchmarks/inference-speed/metadata.example.json'),preset=PRESET,confirm_isolated=False)
+        with mock.patch.object(runner,'stream_chat') as probe:
+            self.assertRaisesRegex(ValueError,'confirm-isolated',runner.run,a);probe.assert_not_called()
+    def test_full_runner_mocked_writes_flat_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r=Path(tmp);(r/'config').mkdir();shutil.copy(ROOT/'config/benchmark_types.json',r/'config/benchmark_types.json');p=r/'benchmarks/inference-speed/test-data';p.mkdir(parents=True);shutil.copy(runner.PRESETS/PRESET,p/PRESET)
+            meta=r/'meta.json';meta.write_text((ROOT/'benchmarks/inference-speed/metadata.example.json').read_text(encoding='utf-8-sig'),encoding='utf8');log=r/'server.log';log.write_text('isolated server: cache disabled')
+            a=argparse.Namespace(metadata=str(meta),preset=PRESET,confirm_isolated=True,server_log=str(log),url='http://unused/v1',model_id='alias',api_key_env=None)
+            measurement=fixture()['measurements'][0]
+            with mock.patch.object(runner,'ROOT',r),mock.patch.object(runner,'PRESETS',p),mock.patch.object(runner,'stream_chat',return_value=(measurement,['data: {}'],None)) as probe:
+                d=runner.run(a);self.assertEqual(probe.call_count,4);out=r/'benchmarks/inference-speed'/d['model_family']/'results';self.assertTrue((out/(d['result_id']+'.json')).is_file());self.assertTrue((out/d['raw_output_file']).is_file());self.assertEqual(d['metrics']['token_generation_tps'],440)
 
 
-if __name__ == "__main__":
-    unittest.main()
+class BoardTests(unittest.TestCase):
+    def test_one_table_legacy_v11_included_v10_excluded_and_sort(self):
+        a=fixture();b=copy.deepcopy(a);b['protocol_version']='1.1';b['metrics']['token_generation_tps']=101.4;b['tool']['name']='llama-server';b['settings'].pop('engine');b['settings']['mtp_enabled']=False;c=copy.deepcopy(b);c['protocol_version']='1.0';c['metrics']['token_generation_tps']=999
+        entries=[{'id':str(i),'data':d,'_model':d['model_family']} for i,d in enumerate((b,c,a))];lines,warnings=board.render_type('inference-speed',entries,CFG);text='\n'.join(lines);self.assertEqual(text.count('<table>'),1);self.assertIn('101.4',text);self.assertNotIn('>999<',text);self.assertLess(text.index('>430<'),text.index('>101.4<'));self.assertIn('llama.cpp',text);self.assertFalse(warnings)
+    def test_html_has_same_live_rows_and_filters(self):
+        cfg=board.load_config(str(ROOT));html=board.render_html(cfg,str(ROOT));md=board.render(cfg,str(ROOT))[0];self.assertEqual(html.count('<tbody>'),1);self.assertEqual(md.count('<table>'),1)
+        for label in ('GPU driver','Workload','Engine','Speculation','Thinking'):self.assertIn(label,html)
+        self.assertIn('data-filter=',html)
+        self.assertEqual(html.count('<tbody><tr>') ,1)
+        self.assertEqual(html.count('<tr>')-1,md.count('<tr>')-1)
+    def test_generated_output_deterministic(self):
+        cfg=board.load_config(str(ROOT));self.assertEqual(board.render_html(cfg,str(ROOT)),board.render_html(cfg,str(ROOT)));self.assertEqual(board.render(cfg,str(ROOT))[0],board.render(cfg,str(ROOT))[0])
+
+if __name__=='__main__':unittest.main()

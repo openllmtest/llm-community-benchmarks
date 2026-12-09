@@ -2,140 +2,206 @@
 
 Community-contributed results for local LLM inference. Every row is a single run submitted via pull request; this file is regenerated automatically on merge.
 
-Tables are upsert-style: each contributor shows their latest run per tier (or per condition in the unranked table). Submitting the same setup again replaces that row, while older files stay under results/ and still count toward points.
+All comparable runs appear together, ordered by median generation speed. Model and workload filters are essential for like-for-like comparisons. Superseded files remain in history.
 
 Want to add your hardware? Read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Inference speed
 
-Single-stream decode throughput on local hardware (llama-server + the model group's pinned probe). Only current protocol v1.1 measurements appear in the speed tables, ranked within the same model and VRAM tier. Legacy v1.0 chunk counts are preserved in the original result files, not on this leaderboard. Protocol: benchmarks/inference-speed/PROTOCOL.md
+One leaderboard of measured local inference stacks, sorted by median decode speed. Filter by model and workload before comparing speeds; hardware, engine, quantization and runtime settings are contributor choices. No tiers.
 
-_7 historical result(s) are preserved in their original [result files](benchmarks/inference-speed/) but excluded from the current leaderboard because the protocols are not comparable._
+[Download/open the interactive leaderboard](LEADERBOARD.html) for sorting and filters. Filter by model and workload for like-for-like comparisons; prefill is estimated from input tokens / TTFT (legacy v1.1 uses the reported medians). Click a contributor to see the full result.
 
-### qwen3.8-27b / T1 - low-end (16 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-### qwen3.8-27b / T2 - med-end (24 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-### qwen3.8-27b / T3 - high-end (32 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-### qwen3.8-27b / T4 - time-traveler (>32 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-### qwen4-35b-a3b / T1 - low-end (16 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-### qwen4-35b-a3b / T2 - med-end (24 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-### qwen4-35b-a3b / T3 - high-end (32 GB) / v1.1
+_7 historical result(s) are preserved but excluded because v1.0 counted stream chunks, not tokens._
 
 <table>
 <thead><tr>
-<th nowrap>#</th>
+<th nowrap>Decode t/s</th>
+<th nowrap>GPU</th>
+<th nowrap>Memory</th>
+<th nowrap>Engine</th>
+<th nowrap>Build</th>
+<th nowrap>GPU driver</th>
+<th nowrap>Model</th>
 <th nowrap>Quant</th>
-<th nowrap>Contributor</th>
-<th nowrap>Hardware</th>
-<th nowrap>tok/s</th>
-<th nowrap>TTFT s</th>
-<th nowrap>Ctx</th>
+<th nowrap>Workload</th>
+<th nowrap>Input tokens</th>
+<th nowrap>Context</th>
 <th nowrap>KV</th>
+<th nowrap>Speculation</th>
+<th nowrap>Prefill est. t/s</th>
+<th nowrap>TTFT s</th>
+<th nowrap>Output tokens</th>
+<th nowrap>Contributor</th>
 <th nowrap>Date</th>
+<th nowrap>Protocol</th>
+<th nowrap>Thinking</th>
 <th nowrap>Comment</th>
 </tr></thead>
 <tbody>
 <tr>
-<td nowrap>1</td>
-<td nowrap>UD-Q4_K_M</td>
-<td nowrap>TensorNom4d</td>
+<td nowrap>477.18</td>
 <td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
-<td nowrap>101.4</td>
-<td nowrap>19.6</td>
-<td nowrap>240000</td>
-<td nowrap>q8_0</td>
-<td nowrap>2026-12-07</td>
-<td nowrap>MTP off, 240k allocation; 120496 actual prompt…</td>
+<td nowrap>32 GB dedicated</td>
+<td nowrap>basalt</td>
+<td nowrap>v0.7.1</td>
+<td nowrap>621.47</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>NVFP4</td>
+<td nowrap>250K</td>
+<td nowrap>255321</td>
+<td nowrap>491520</td>
+<td nowrap>int8</td>
+<td nowrap>mtp</td>
+<td nowrap>24217.1</td>
+<td nowrap>10.543</td>
+<td nowrap>400</td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-max-250000-be1db8.json">TensorNom4d</a></td>
+<td nowrap>2026-12-08</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>491,520 context; all 10,240 expert slots…</td>
 </tr>
-</tbody></table>
-
-### qwen4-35b-a3b / T4 - time-traveler (>32 GB) / v1.1
-
-_No ranked results in this tier yet._
-
-### qwen4-35b-a3b / unranked / v1.1
-
-<table>
-<thead><tr>
-<th nowrap>#</th>
-<th nowrap>Quant</th>
-<th nowrap>Contributor</th>
-<th nowrap>Hardware</th>
-<th nowrap>tok/s</th>
-<th nowrap>TTFT s</th>
-<th nowrap>Ctx</th>
-<th nowrap>KV</th>
-<th nowrap>Date</th>
-<th nowrap>Comment</th>
-</tr></thead>
-<tbody>
 <tr>
-<td nowrap></td>
-<td nowrap>UD-Q4_K_M</td>
-<td nowrap>TensorNom4d</td>
+<td nowrap>442.16</td>
 <td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>32 GB dedicated</td>
+<td nowrap>basalt</td>
+<td nowrap>v0.7.1</td>
+<td nowrap>621.47</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>NVFP4</td>
+<td nowrap>120K</td>
+<td nowrap>120496</td>
+<td nowrap>491520</td>
+<td nowrap>int8</td>
+<td nowrap>mtp</td>
+<td nowrap>25145.2</td>
+<td nowrap>4.792</td>
+<td nowrap>400</td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-max-120000-abc042.json">TensorNom4d</a></td>
+<td nowrap>2026-12-08</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>491,520 context; all 10,240 expert slots…</td>
+</tr>
+<tr>
+<td nowrap>425.169</td>
+<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>32 GB dedicated</td>
+<td nowrap>basalt</td>
+<td nowrap>v0.7.1</td>
+<td nowrap>621.47</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>NVFP4</td>
+<td nowrap>120K</td>
+<td nowrap>120496</td>
+<td nowrap>240000</td>
+<td nowrap>int8</td>
+<td nowrap>mtp</td>
+<td nowrap>24580</td>
+<td nowrap>4.902</td>
+<td nowrap>400</td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-mtp-8cfe2a.json">TensorNom4d</a></td>
+<td nowrap>2026-12-08</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>Basalt mtp; 240K allocation, full expert…</td>
+</tr>
+<tr>
+<td nowrap>376.427</td>
+<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>32 GB dedicated</td>
+<td nowrap>basalt</td>
+<td nowrap>v0.7.1</td>
+<td nowrap>621.47</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>NVFP4</td>
+<td nowrap>120K</td>
+<td nowrap>120496</td>
+<td nowrap>240000</td>
+<td nowrap>int8</td>
+<td nowrap>dflash2</td>
+<td nowrap>28190.8</td>
+<td nowrap>4.274</td>
+<td nowrap>400</td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-dflash2-b370db.json">TensorNom4d</a></td>
+<td nowrap>2026-12-08</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>Basalt dflash2; 240K allocation, full expert…</td>
+</tr>
+<tr>
+<td nowrap>271.18</td>
+<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>32 GB dedicated</td>
+<td nowrap>basalt</td>
+<td nowrap>v0.7.1</td>
+<td nowrap>621.47</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>NVFP4</td>
+<td nowrap>120K</td>
+<td nowrap>120496</td>
+<td nowrap>240000</td>
+<td nowrap>int8</td>
+<td nowrap>off</td>
+<td nowrap>27800.1</td>
+<td nowrap>4.334</td>
+<td nowrap>400</td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-off-a284a2.json">TensorNom4d</a></td>
+<td nowrap>2026-12-08</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>Basalt off; 240K allocation, full expert…</td>
+</tr>
+<tr>
 <td nowrap>135.3</td>
-<td nowrap>20.1</td>
+<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>32 GB unreported</td>
+<td nowrap>llama.cpp</td>
+<td nowrap>b13043</td>
+<td nowrap>unknown</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>UD-Q4_K_M</td>
+<td nowrap>120K</td>
+<td nowrap>120496</td>
 <td nowrap>128000</td>
 <td nowrap>q8_0</td>
+<td nowrap>mtp</td>
+<td nowrap>5994.83</td>
+<td nowrap>20.1</td>
+<td nowrap></td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/unranked/2026-12-07-tensornom4d-qwen4-35b-a3b-9a2888.json">TensorNom4d</a></td>
 <td nowrap>2026-12-07</td>
+<td nowrap>1.1</td>
+<td nowrap>off</td>
 <td nowrap>MTP on (2 drafts), 128k allocation; 120496…</td>
 </tr>
-</tbody></table>
-
-## Top contributors
-
-1 pt per live result · +2 one-time for the first submission on a given GPU within a tier (VRAM pin); superseded results score no points.
-
-<table>
-<thead><tr>
-<th nowrap>#</th>
-<th nowrap>Contributor</th>
-<th nowrap>Points</th>
-<th nowrap>Results</th>
-<th nowrap>Unique GPUs</th>
-</tr></thead>
-<tbody>
 <tr>
-<td nowrap>1</td>
-<td nowrap>TensorNom4d</td>
-<td nowrap>8</td>
-<td nowrap>6</td>
-<td nowrap>1</td>
-</tr>
-<tr>
-<td nowrap>2</td>
-<td nowrap>emancypage</td>
-<td nowrap>4</td>
-<td nowrap>2</td>
-<td nowrap>1</td>
-</tr>
-<tr>
-<td nowrap>3</td>
-<td nowrap>lasq88</td>
-<td nowrap>1</td>
-<td nowrap>1</td>
-<td nowrap>1</td>
+<td nowrap>101.4</td>
+<td nowrap>NVIDIA GeForce RTX 5090 (32 GB)</td>
+<td nowrap>32 GB unreported</td>
+<td nowrap>llama.cpp</td>
+<td nowrap>b13043</td>
+<td nowrap>unknown</td>
+<td nowrap>qwen4-35b-a3b</td>
+<td nowrap>UD-Q4_K_M</td>
+<td nowrap>120K</td>
+<td nowrap>120496</td>
+<td nowrap>240000</td>
+<td nowrap>q8_0</td>
+<td nowrap>off</td>
+<td nowrap>6147.76</td>
+<td nowrap>19.6</td>
+<td nowrap></td>
+<td nowrap><a href="inference-speed/qwen4-35b-a3b/results/high-end/2026-12-07-tensornom4d-qwen4-35b-a3b-eca743.json">TensorNom4d</a></td>
+<td nowrap>2026-12-07</td>
+<td nowrap>1.1</td>
+<td nowrap>off</td>
+<td nowrap>MTP off, 240k allocation; 120496 actual prompt…</td>
 </tr>
 </tbody></table>
 
 ---
 
-_9 live result(s) (1 current ranked, 1 current unranked, 7 historical), 3 contributor(s). Generated automatically by `scripts/generate_leaderboard.py`. Do not edit this file directly._
+_7 comparable result(s), 7 historical result(s), 3 contributor(s). Generated automatically by `scripts/generate_leaderboard.py`._

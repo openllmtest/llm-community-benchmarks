@@ -5,29 +5,11 @@ Stdlib only. Deterministic output (no timestamps) so the file is stable:
 the publish workflow re-runs this on every merge to main and commits it
 only when the content actually changes.
 
-Rules implemented here (also documented in CONTRIBUTING.md):
-  * one section per benchmark type configured in config/benchmark_types.json,
-    with a sub-table per model family
-  * for tiered types each model gets one numbered table PER VRAM TIER (T1..Tn in
-    config order): only rows that snap to a tier's pinned VRAM value AND reproduce
-    its pinned recipe exactly are ranked (by the type's primary metric); current
-    runs with differing recipes are shown in a separate "unranked" table
-  * when a current protocol version is configured, historical result files are
-    retained for provenance and contributor points but excluded from speed tables
-  * types without "tiers" fall back to one flat per-model table ranked by the
-    type's primary metric, with the configured settings/metric columns
-  * tables are upsert-style: within a tier only each contributor's latest run
-    shows; in unranked/flat tables the same holds per (contributor, conditions).
-    Older files stay in results/ and still score points. Result files live in
-    per-tier subfolders of results/ (plus 'unranked/'); folder placement is
-    enforced by validate_results.py, ranking itself stays data-driven
-  * results whose id is referenced by another result's 'supersedes' field are
-    excluded from tables and listed under "Superseded"
-  * a Top contributors section scores live results: N points per result plus
-    a one-time bonus for first submission on a given GPU within a tier
-  * when writing to <root>/LEADERBOARD.md the Leaderboard section of README.md
-    (between marker comments) is refreshed with the same sections; '-o' runs
-    never touch the README
+Current inference-speed results are one table, sorted by observed median decode
+speed, with a self-contained HTML filter/sort view. Compatible v1.1 runs remain
+visible; v1.0 chunk counts are excluded. No active hardware tiers or forced
+engine recipes. Existing result paths are preserved. Superseded rows are hidden.
+Other benchmark types may retain their own configured presentation.
 
 Usage:
   python scripts/generate_leaderboard.py                # writes ./LEADERBOARD.md
@@ -41,6 +23,7 @@ import math
 import os
 import re
 import sys
+from html import escape
 
 
 def collect_results(root):
@@ -334,6 +317,49 @@ def flat_setting_cell(v):
     return str(v)
 
 
+STACK_HEADERS = ["Decode t/s", "GPU", "Memory", "Engine", "Build", "GPU driver", "Model", "Quant", "Workload", "Input tokens", "Context", "KV", "Speculation", "Prefill est. t/s", "TTFT s", "Output tokens", "Contributor", "Date", "Protocol", "Thinking", "Comment"]
+
+
+def stack_rows(entries, cfg):
+    """One row per live actual run, independent of VRAM class or engine."""
+    versions = {cfg.get("protocol_version"), *cfg.get("compatible_protocol_versions", [])}
+    valid = []
+    for e in entries:
+        d=e['data'];e['_historical']=d.get('protocol_version') not in versions;e['_band']=None
+        if not e['_historical']:valid.append(e)
+    def key(e):
+        d=e['data'];s=d.get('settings') or {};h=d.get('hardware') or {};m=d.get('metrics') or {}
+        return (-m.get('token_generation_tps',0), str(h.get('gpu') or '').lower(), str(s.get('engine') or d.get('tool',{}).get('name','')).lower(), str(h.get('driver','')), e['id'])
+    rows=[]
+    for e in sorted(valid,key=key):
+        d=e['data'];h=d.get('hardware') or {};s=d.get('settings') or {};m=d.get('metrics') or {};v=d.get('variant') or {};t=d.get('tool') or {}
+        engine=s.get('engine') or ('llama.cpp' if 'llama' in t.get('name','').lower() else t.get('name','unknown'))
+        kind=h.get('memory_kind') or 'unreported'; memory=h.get('ram_gb') if kind in ('unified','cpu') else h.get('vram_gb')
+        mem=(fmt_num(memory)+' GB '+kind) if memory else kind
+        preset=s.get('prompt_preset') or (f'Prompt_{s["prompt_tokens"]//1000}_000_tkn.txt' if isinstance(s.get('prompt_tokens'),int) else 'unknown')
+        workload=next((f'{n//1000}K' for p,n in cfg.get('workloads',{}).items() if p==preset),preset)
+        p=m.get('prompt_tokens_actual');ttft=m.get('ttft_s');estimate=m.get('prefill_tps_estimate')
+        if estimate is None and is_rankable(p) and is_rankable(ttft) and ttft>0:estimate=p/ttft
+        spec=s.get('speculation') or ('mtp' if s.get('mtp_enabled') is True else 'off' if s.get('mtp_enabled') is False else 'unknown')
+        values=[fmt_num(m.get('token_generation_tps')),hardware_cell(h),mem,engine,t.get('version','unknown'),h.get('driver','unknown'),d.get('model_family',''),v.get('quantization','unknown'),workload,fmt_num(p),ctx_cell(d),kv_cell(d),spec,fmt_num(estimate),fmt_num(ttft),fmt_num(m.get('completion_tokens_actual')),d.get('contributor','?'),d.get('date',''),d.get('protocol_version',''),flat_setting_cell(s.get('thinking_enabled',False if d.get('protocol_version')=='1.1' else None)),d.get('comment','')]
+        # Unit-test records need not have an on-disk path.
+        path=result_rel_path(e) if '_dir' in e else ''
+        rows.append((values,path))
+    return rows,len(entries)-len(valid)
+
+
+def stack_table(rows):
+    lines=['<table>','<thead><tr>']+['<th nowrap>'+html_escape(h)+'</th>' for h in STACK_HEADERS]+['</tr></thead>','<tbody>']
+    for values,path in rows:
+        lines.append('<tr>')
+        for i,value in enumerate(values):
+            rendered=html_escape(comment_cell(value) if i==20 else value)
+            if i==16 and path:rendered='<a href="'+html_escape(path)+'">'+rendered+'</a>'
+            lines.append('<td nowrap>'+rendered+'</td>')
+        lines.append('</tr>')
+    return lines+['</tbody></table>']
+
+
 def render_type(tname, live_entries, config_entry):
     """Render one benchmark-type section. Returns (lines, warnings)."""
     lines = ["## %s" % (config_entry.get("title", tname) if config_entry else tname), ""]
@@ -350,6 +376,13 @@ def render_type(tname, live_entries, config_entry):
     if description:
         lines.append(description)
         lines.append("")
+
+    if config_entry.get('flat_leaderboard'):
+        rows,historical=stack_rows(live_entries,config_entry)
+        lines.extend(['[Download/open the interactive leaderboard](LEADERBOARD.html) for sorting and filters. Filter by model and workload for like-for-like comparisons; prefill is estimated from input tokens / TTFT (legacy v1.1 uses the reported medians). Click a contributor to see the full result.',''])
+        if historical:lines.extend([f'_{historical} historical result(s) are preserved but excluded because v1.0 counted stream chunks, not tokens._',''])
+        lines.extend(stack_table(rows) if rows else ['_No comparable measurements yet._']);lines.append('')
+        return lines,warnings
 
     tiers = [t for t in config_entry.get("tiers", []) if isinstance(t, dict) and t.get("name")]
     primary = config_entry.get("primary_metric", "")
@@ -571,8 +604,7 @@ def render(config, root):
         "Community-contributed results for local LLM inference. Every row is a single run "
         "submitted via pull request; this file is regenerated automatically on merge.",
         "",
-        "Tables are upsert-style: each contributor shows their latest run per tier (or per condition in the unranked table). "
-        "Submitting the same setup again replaces that row, while older files stay under results/ and still count toward points.",
+        "All comparable runs appear together, ordered by median generation speed. Model and workload filters are essential for like-for-like comparisons. Superseded files remain in history.",
         "",
         'Want to add your hardware? Read [CONTRIBUTING.md](CONTRIBUTING.md).',
         "",
@@ -594,7 +626,7 @@ def render(config, root):
 
     body.extend(render_superseded(dead))
 
-    if live:
+    if live and not any(c.get('flat_leaderboard') for c in config.values()):
         body.extend(render_top_contributors(live, config))
 
     historical = sum(1 for e in live if e.get("_historical"))
@@ -603,10 +635,12 @@ def render(config, root):
     footer = [
         "---",
         "",
-        "_%d live result(s) (%d current ranked, %d current unranked, %d historical), %d contributor(s). Generated automatically by "
+        "_%d live result(s) (%d tier-ranked, %d comparable without tiers, %d historical), %d contributor(s). Generated automatically by "
         "`scripts/generate_leaderboard.py`. Do not edit this file directly._"
         % (len(live), ranked, len(live) - ranked - historical, historical, len(contributors)),
     ]
+    if any(c.get('flat_leaderboard') for c in config.values()):
+        footer=['---','',f'_{len(live)-historical} comparable result(s), {historical} historical result(s), {len(contributors)} contributor(s). Generated automatically by `scripts/generate_leaderboard.py`._']
 
     text = "\n".join(header + body + footer) + "\n"
 
@@ -619,6 +653,30 @@ def render(config, root):
         for w in warnings:
             print("  ! " + w, file=sys.stderr)
     return text, embed, bool(warnings)
+
+
+def render_html(config, root):
+    """Self-contained, offline sortable/filterable view of the same table."""
+    grouped={}
+    for path,d in collect_results(root):
+        t,_=folder_parts(path)
+        if t:grouped.setdefault(t,{}).setdefault(path,[]).append({'id':d['result_id'],'data':d})
+    live,_=resolve_live(grouped)
+    cfg=config['inference-speed'];rows,historical=stack_rows([e for e in live if e['_type']=='inference-speed'],cfg)
+    head=''.join(f'<th><button data-col="{i}">{escape(h)}</button></th>' for i,h in enumerate(STACK_HEADERS))
+    body=[]
+    for values,path in rows:
+        cells=[]
+        for i,v in enumerate(values):
+            val=escape(str(v));cells.append(f'<td><a href="{escape(path,quote=True)}">{val}</a></td>' if i==16 and path else f'<td>{val}</td>')
+        body.append('<tr>'+''.join(cells)+'</tr>')
+    filters=''.join(f'<label>{escape(STACK_HEADERS[i])}<select data-filter="{i}"><option value="">All</option></select></label>' for i in (1,2,3,4,5,6,7,8,12,19))
+    return '''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLM Community Benchmarks</title>
+<style>body{font:15px system-ui,sans-serif;background:#f4f6f8;color:#152235;margin:0;padding:28px}h1{margin:0 0 10px}p{max-width:1000px;line-height:1.5}.filters{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}label{display:flex;flex-direction:column;font-size:12px;font-weight:650;gap:5px}select,input,button{font:inherit;padding:7px 10px;border:1px solid #c8d1dd;border-radius:5px;background:white;color:#152235}button{cursor:pointer}button:hover{background:#eaf1fa}.wrap{overflow:auto;background:white;border:1px solid #d5dde7;border-radius:8px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #e7ebf0}th{background:#edf2f7;position:sticky;top:0}th button{background:transparent;border:none;font-weight:700;font-size:13px;padding:0}tr:hover td{background:#f3f7fc}td:first-child{font-weight:750;color:#086f65}a{color:#075f9d}#count{color:#526373}</style></head><body>
+<h1>LLM Community Benchmarks</h1><p>Local inference stacks, sorted by median decode tokens/s. Choose the same model and workload for comparable speed. No hardware tiers or forced runtimes. Prefill is an estimate including request overhead; peak measurements are not ranked.</p>
+<div class="filters">'''+filters+'''<label>Search<input id="search" type="search" placeholder="Any text"></label><button id="reset">Reset filters</button></div><p id="count"></p><div class="wrap"><table id="board"><thead><tr>'''+head+'''</tr></thead><tbody>'''+''.join(body)+'''</tbody></table></div><p>'''+str(historical)+''' legacy v1.0 results excluded (chunk counts). Result links open original JSON; raw evidence is alongside it.</p>
+<script>(()=>{const tbody=document.querySelector('#board tbody'), rows=[...tbody.rows], selects=[...document.querySelectorAll('[data-filter]')], search=document.querySelector('#search');const text=(r,i)=>r.cells[i].textContent;for(const s of selects){for(const v of [...new Set(rows.map(r=>text(r,+s.dataset.filter)))].sort()){if(v){const o=document.createElement('option');o.value=v;o.textContent=v;s.append(o)}}}function filter(){let n=0;const q=search.value.toLowerCase();for(const r of rows){const show=selects.every(s=>!s.value||text(r,+s.dataset.filter)===s.value)&&r.textContent.toLowerCase().includes(q);r.hidden=!show;if(show)n++}document.querySelector('#count').textContent=n+' of '+rows.length+' results'}let column=0,descending=true;const numeric=new Set([0,9,10,13,14,15]);function sort(){rows.sort((a,b)=>{const x=text(a,column),y=text(b,column);return (descending?-1:1)*(numeric.has(column)?(Number(x)||0)-(Number(y)||0):x.localeCompare(y))});rows.forEach(r=>tbody.append(r));filter()}document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const c=+b.dataset.col;descending=c===column?!descending:numeric.has(c);column=c;sort()});selects.forEach(s=>s.onchange=filter);search.oninput=filter;document.querySelector('#reset').onclick=()=>{selects.forEach(s=>s.value='');search.value='';column=0;descending=true;sort()};sort()})();</script></body></html>\n'''
 
 
 README_BEGIN = "<!-- leaderboard:begin -->"
@@ -697,6 +755,9 @@ def main(argv=None):
     # previews into /tmp) must never touch it.
     if args.output is None and update_readme_section(os.path.join(root, "README.md"), embed):
         print("Updated the Leaderboard section of README.md")
+    if args.output is None and config.get('inference-speed',{}).get('flat_leaderboard'):
+        with open(os.path.join(root,'LEADERBOARD.html'),'w',encoding='utf-8',newline='\n') as fh:
+            fh.write(render_html(config,root))
 
     return 2 if (had_warnings or unknown) else 0
 

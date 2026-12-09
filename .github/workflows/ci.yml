@@ -8,7 +8,10 @@ on:
     paths:
       - "benchmarks/**/results/**"     # a result JSON or raw log
       - "benchmarks/**/examples/**"    # example results are validated too
-      - "config/benchmark_types.json"  # tiers, recipes and presets change what ranks
+      - "config/*.json"  # tiers, recipes and presets change what ranks
+      - "benchmarks/inference-speed/test-data/**"
+      - "LEADERBOARD.md"
+      - "LEADERBOARD.html"
       - "schema/result.schema.json"    # schema rules
       - "scripts/**"                   # validator / leaderboard generator
       - ".github/workflows/ci.yml"     # this workflow
@@ -17,7 +20,10 @@ on:
     paths:
       - "benchmarks/**/results/**"
       - "benchmarks/**/examples/**"
-      - "config/benchmark_types.json"
+      - "config/*.json"
+      - "benchmarks/inference-speed/test-data/**"
+      - "LEADERBOARD.md"
+      - "LEADERBOARD.html"
       - "schema/result.schema.json"
       - "scripts/**"
       - ".github/workflows/ci.yml"
@@ -152,12 +158,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          if [ -z "$(git status --porcelain -- LEADERBOARD.md README.md)" ]; then
+          if [ -z "$(git status --porcelain -- LEADERBOARD.md LEADERBOARD.html README.md)" ]; then
             echo "leaderboard unchanged, nothing to publish."
             exit 0
           fi
 
-          git add LEADERBOARD.md README.md
+          git add LEADERBOARD.md LEADERBOARD.html README.md
           git commit -m "chore: regenerate leaderboard + README section (push ${{ github.sha }} by @${{ github.actor }})"
           git pull --rebase origin "$BRANCH" || echo "rebase no-op/failed, continuing with local state"
           git push origin "HEAD:$BRANCH"

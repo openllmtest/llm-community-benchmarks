@@ -1,194 +1,85 @@
 {
   "inference-speed": {
     "title": "Inference speed",
-    "description": "Single-stream decode throughput on local hardware (llama-server + the model group's pinned probe). Only current protocol v1.1 measurements appear in the speed tables, ranked within the same model and VRAM tier. Legacy v1.0 chunk counts are preserved in the original result files, not on this leaderboard. Protocol: benchmarks/inference-speed/PROTOCOL.md",
-    "protocol_version": "1.1",
-    "legacy_protocol_versions": ["1.0"],
-    "protocol_settings": {"1.1": {"token_count_method": "usage.completion_tokens"}},
+    "description": "One leaderboard of measured local inference stacks, sorted by median decode speed. Filter by model and workload before comparing speeds; hardware, engine, quantization and runtime settings are contributor choices. No tiers.",
+    "protocol_version": "1.2",
+    "legacy_protocol_versions": [
+      "1.0",
+      "1.1"
+    ],
+    "compatible_protocol_versions": [
+      "1.1"
+    ],
+    "flat_leaderboard": true,
     "primary_metric": "token_generation_tps",
     "metrics": [
-      { "key": "token_generation_tps", "header": "tok/s" },
-      { "key": "ttft_s", "header": "TTFT s" }
+      {
+        "key": "token_generation_tps",
+        "header": "Decode t/s"
+      },
+      {
+        "key": "ttft_s",
+        "header": "TTFT s"
+      },
+      {
+        "key": "prompt_tokens_actual",
+        "header": "Input tokens"
+      },
+      {
+        "key": "completion_tokens_actual",
+        "header": "Output tokens"
+      },
+      {
+        "key": "prefill_tps_estimate",
+        "header": "Prefill est. t/s"
+      }
     ],
     "settings_columns": [
-      { "key": "n_gpu_layers", "header": "ngl" },
-      { "key": "context_length", "header": "Ctx" },
-      { "key": "kv_cache_quant", "header": "KV cache" },
-      { "key": "mtp_enabled", "header": "MTP" }
-    ],
-    "tiers": [
-      { "name": "low-end", "vram_gb": 16 },
-      { "name": "med-end", "vram_gb": 24 },
-      { "name": "high-end", "vram_gb": 32 },
-      { "name": "time-traveler" }
-    ],
-    "models": {
-      "qwen3.8-27b": {
-        "model_repo": "unsloth/Qwen3.8-27B-GGUF",
-        "presets": {
-          "low-end": "Prompt_35_000_tkn.txt",
-          "med-end": "Prompt_75_000_tkn.txt",
-          "high-end": "Prompt_120_000_tkn.txt",
-          "time-traveler": "Prompt_120_000_tkn.txt"
-        },
-        "preset_tokens": {
-          "low-end": 35000,
-          "med-end": 75000,
-          "high-end": 120000,
-          "time-traveler": 120000
-        },
-        "recipes": {
-          "low-end": {
-            "file": "Qwen3.8-27B-UD-Q2_K_XL.gguf",
-            "quantization": "UD-Q2_K_XL",
-            "n_gpu_layers": 999,
-            "context_length": 64000,
-            "kv_cache_quant": "q4_0",
-            "mtp_enabled": true,
-            "spec_draft_n_max": 2,
-            "flash_attn": 1
-          },
-          "med-end": {
-            "file": "Qwen3.8-27B-UD-Q4_K_M.gguf",
-            "quantization": "UD-Q4_K_M",
-            "n_gpu_layers": 999,
-            "context_length": 128000,
-            "kv_cache_quant": "q4_0",
-            "mtp_enabled": true,
-            "spec_draft_n_max": 2,
-            "flash_attn": 1
-          },
-          "high-end": {
-            "file": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
-            "quantization": "UD-Q4_K_XL",
-            "n_gpu_layers": 999,
-            "context_length": 240000,
-            "kv_cache_quant": "q8_0",
-            "mtp_enabled": true,
-            "spec_draft_n_max": 2,
-            "flash_attn": 1
-          },
-          "time-traveler": {
-            "file": "Qwen3.8-27B-Q8_0.gguf",
-            "quantization": "Q8_0",
-            "n_gpu_layers": 999,
-            "context_length": 262144,
-            "kv_cache_quant": "f16",
-            "mtp_enabled": true,
-            "spec_draft_n_max": 2,
-            "flash_attn": 1
-          }
-        }
+      {
+        "key": "engine",
+        "header": "Engine"
       },
-      "qwen4-35b-a3b": {
-        "model_repo": "unsloth/Qwen4-35B-A3B-GGUF",
-        "presets": {
-          "low-end": "Prompt_35_000_tkn.txt",
-          "med-end": "Prompt_75_000_tkn.txt",
-          "high-end": "Prompt_120_000_tkn.txt",
-          "time-traveler": "Prompt_120_000_tkn.txt"
-        },
-        "preset_tokens": {
-          "low-end": 35000,
-          "med-end": 75000,
-          "high-end": 120000,
-          "time-traveler": 120000
-        },
-        "recipes": {
-          "low-end": {
-            "file": "Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
-            "quantization": "UD-Q2_K_XL",
-            "repo_id": "unsloth/Qwen4-35B-A3B-GGUF",
-            "n_gpu_layers": 999,
-            "context_length": 64000,
-            "kv_cache_quant": "q4_0",
-            "mtp_enabled": false,
-            "flash_attn": 1,
-            "expert_used_count": 8,
-            "n_cpu_moe": 8,
-            "engram_placement": "cpu",
-            "load_mode": "mmap",
-            "lazy_mode": "on",
-            "fit_enabled": false,
-            "prompt_tokens": 35000,
-            "shards": [
-              "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
-              "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00002-of-00002.gguf"
-            ],
-            "moe_cache_mib": 0
-          },
-          "med-end": {
-            "file": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
-            "quantization": "UD-Q4_K_M",
-            "repo_id": "unsloth/Qwen4-35B-A3B-GGUF",
-            "n_gpu_layers": 999,
-            "context_length": 128000,
-            "kv_cache_quant": "q4_0",
-            "mtp_enabled": false,
-            "flash_attn": 1,
-            "expert_used_count": 8,
-            "n_cpu_moe": 6,
-            "engram_placement": "cpu",
-            "load_mode": "mmap",
-            "lazy_mode": "on",
-            "fit_enabled": false,
-            "prompt_tokens": 75000,
-            "shards": [
-              "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
-              "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
-            ],
-            "moe_cache_mib": 0
-          },
-          "high-end": {
-            "file": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
-            "quantization": "UD-Q4_K_M",
-            "repo_id": "unsloth/Qwen4-35B-A3B-GGUF",
-            "n_gpu_layers": 999,
-            "context_length": 240000,
-            "kv_cache_quant": "q8_0",
-            "mtp_enabled": false,
-            "flash_attn": 1,
-            "expert_used_count": 8,
-            "n_cpu_moe": 0,
-            "engram_placement": "cpu",
-            "load_mode": "mmap",
-            "lazy_mode": "on",
-            "fit_enabled": false,
-            "prompt_tokens": 120000,
-            "shards": [
-              "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
-              "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
-            ],
-            "moe_cache_mib": 0
-          },
-          "time-traveler": {
-            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
-            "quantization": "Q8_0",
-            "repo_id": "unsloth/Qwen4-35B-A3B-GGUF",
-            "n_gpu_layers": 999,
-            "context_length": 262144,
-            "kv_cache_quant": "f16",
-            "mtp_enabled": false,
-            "flash_attn": 1,
-            "expert_used_count": 8,
-            "n_cpu_moe": 0,
-            "engram_placement": "cpu",
-            "load_mode": "mmap",
-            "lazy_mode": "on",
-            "fit_enabled": false,
-            "prompt_tokens": 120000,
-            "shards": [
-              "Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
-              "Q8_0/Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf"
-            ],
-            "moe_cache_mib": 0
-          }
-        }
+      {
+        "key": "context_length",
+        "header": "Context"
+      },
+      {
+        "key": "kv_cache_quant",
+        "header": "KV"
+      },
+      {
+        "key": "speculation",
+        "header": "Speculation"
+      },
+      {
+        "key": "prompt_preset",
+        "header": "Workload"
+      },
+      {
+        "key": "cache_evidence",
+        "header": "Cache evidence"
+      }
+    ],
+    "protocol_settings": {
+      "1.2": {
+        "token_count_method": "usage.completion_tokens",
+        "concurrent_requests": 1,
+        "prompt_cache_disabled": true,
+        "repetitions": 3,
+        "generation_limit": 400
       }
     },
-    "top_contributors": {
-      "per_result_points": 1,
-      "first_gpu_bonus": 2
+    "workloads": {
+      "Prompt_35_000_tkn.txt": 35000,
+      "Prompt_75_000_tkn.txt": 75000,
+      "Prompt_120_000_tkn.txt": 120000,
+      "Prompt_250_000_tkn.txt": 250000
+    },
+    "workload_hashes": {
+      "Prompt_35_000_tkn.txt": "71ab27ce5759aec67dbebe949d4ccda22bb2d6dce324b9cb1c395be64d8ea5da",
+      "Prompt_75_000_tkn.txt": "ef6f6924c762017a94af5923fbbd390600c0c129aa13be0fa9d912f0881f280d",
+      "Prompt_120_000_tkn.txt": "a01c070915245dadb53ae4cad94f5ed9247128c5ec2e986ad5419fc8e345cfe2",
+      "Prompt_250_000_tkn.txt": "7bf7ade702ec7746110ab9b402e60d2f953d9c83fbe0de71bf15cdc323f37797"
     }
   }
 }
