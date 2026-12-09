@@ -125,30 +125,21 @@ class BoardTests(unittest.TestCase):
         for _,path in values:self.assertTrue((ROOT/path).is_file(),path)
         a=fixture();a['protocol_version']='1.1'
         self.assertEqual(board.peak_decode_cell({'data':a}),'')
-    def test_one_table_legacy_v11_and_v10_included_unranked_and_sort(self):
+    def test_one_table_legacy_v11_included_v10_archived_and_sort(self):
         a=fixture();b=copy.deepcopy(a);b['protocol_version']='1.1';b['metrics']['token_generation_tps']=101.4;b['tool']['name']='llama-server';b['settings'].pop('engine');b['settings']['mtp_enabled']=False;c=copy.deepcopy(b);c['protocol_version']='1.0';c['metrics']['token_generation_tps']=999
-        entries=[{'id':str(i),'data':d,'_model':d['model_family']} for i,d in enumerate((b,c,a))];lines,warnings=board.render_type('inference-speed',entries,CFG);text='\n'.join(lines);self.assertEqual(text.count('<table>'),1);self.assertIn('101.4',text);self.assertNotIn('>999<',text);self.assertIn('Legacy: 999 chunks/s.',text);self.assertIn('>no-data<',text);self.assertLess(text.index('>430<'),text.index('>101.4<'));self.assertIn('llama.cpp',text);self.assertFalse(warnings)
+        entries=[{'id':str(i),'data':d,'_model':d['model_family']} for i,d in enumerate((b,c,a))];lines,warnings=board.render_type('inference-speed',entries,CFG);text='\n'.join(lines);self.assertEqual(text.count('<table>'),1);self.assertIn('101.4',text);self.assertNotIn('>999<',text);self.assertNotIn('999 chunks/s',text);self.assertIn('>no-data<',text);self.assertLess(text.index('>430<'),text.index('>101.4<'));self.assertIn('llama.cpp',text);self.assertFalse(warnings)
     def test_html_has_same_live_rows_and_filters(self):
         cfg=board.load_config(str(ROOT));html=board.render_html(cfg,str(ROOT));md=board.render(cfg,str(ROOT))[0];self.assertEqual(html.count('<tbody>'),1);self.assertEqual(md.count('<table>'),1)
         for label in ('GPU driver','Workload','Engine','Speculation','Thinking'):self.assertIn(label,html)
         self.assertIn('data-filter=',html)
         self.assertEqual(html.count('<tbody><tr>') ,1)
         self.assertEqual(html.count('<tr>')-1,md.count('<tr>')-1)
-    def test_legacy_gb10_rows_preserve_metadata_without_false_token_rates(self):
+    def test_legacy_gb10_archived_without_false_token_rates(self):
         entries=[{'id':d['result_id'],'data':d,'_dir':path} for path,d in board.collect_results(str(ROOT)) if d['result_id'].rsplit('-',1)[-1] in ('e15f92','b7a371')]
         rows,historical=board.stack_rows(entries,CFG)
         self.assertEqual(historical,2)
-        self.assertEqual(len(rows),2)
-        cells=[dict(zip(board.STACK_HEADERS,values)) for values,_ in rows]
-        for cell in cells:
-            self.assertEqual(cell['GPU'],'GB10')
-            self.assertEqual(cell['Memory'],'128GB unif.')
-            for name in ('Prefill est. t/s','Decode t/s','Peak decode t/s','Input tokens','Output tokens','GPU driver'):
-                self.assertEqual(cell[name],'no-data')
-        sglang=next(cell for cell in cells if cell['Engine']=='SGLang')
-        self.assertEqual(sglang['Speculation'],'DFLASH')
-        self.assertIn('7.9 chunks/s',sglang['Comment'])
-        self.assertIn('Warm-cache TTFT',sglang['Comment'])
+        self.assertEqual(rows,[])
+        for entry in entries:self.assertTrue((ROOT/board.result_rel_path(entry)).is_file())
     def test_generated_output_deterministic(self):
         cfg=board.load_config(str(ROOT));self.assertEqual(board.render_html(cfg,str(ROOT)),board.render_html(cfg,str(ROOT)));self.assertEqual(board.render(cfg,str(ROOT))[0],board.render(cfg,str(ROOT))[0])
 

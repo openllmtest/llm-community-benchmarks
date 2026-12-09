@@ -11,7 +11,7 @@ One leaderboard of measured local inference stacks, sorted by median decode spee
 
 [Download/open the interactive leaderboard](LEADERBOARD.html) for sorting and filters. Filter by model and workload for like-for-like comparisons. Decode is the median; peak decode is the fastest full measured repetition, not an instantaneous burst. Prefill is estimated from input tokens / TTFT (legacy v1.1 uses the reported medians). Memory: ded. = dedicated, unif. = unified, (?) = unreported. Click a contributor to see the full result.
 
-_7 historical result(s) appear with no-data for incompatible token rates and sort below measured decode rates. v1.0 reported stream chunks, not tokens; original chunk rates appear in Comment. Missing measurements and metadata are marked no-data._
+_7 historical result(s) are preserved in the repository but excluded: v1.0 counted stream chunks, not actual tokens. Missing metadata in comparable results is marked no-data._
 
 <table>
 <thead><tr>
@@ -207,174 +207,6 @@ _7 historical result(s) appear with no-data for incompatible token rates and sor
 <td nowrap>off</td>
 <td nowrap>MTP off, 240k allocation; 120496 actual prompt…</td>
 </tr>
-<tr>
-<td nowrap>qwen3.8-27b</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>GB10</td>
-<td nowrap>128GB unif.</td>
-<td nowrap>llama.cpp</td>
-<td nowrap>b10612</td>
-<td nowrap>no-data</td>
-<td nowrap>Q8_0</td>
-<td nowrap>120K</td>
-<td nowrap>no-data</td>
-<td nowrap>262144</td>
-<td nowrap>f16</td>
-<td nowrap>mtp</td>
-<td nowrap>627.6</td>
-<td nowrap>no-data</td>
-<td nowrap><a href="benchmarks/inference-speed/qwen3.8-27b/results/time-traveler/2026-08-24-emancypage-qwen3.8-27b-e15f92.json">emancypage</a></td>
-<td nowrap>2026-08-24</td>
-<td nowrap>1.0</td>
-<td nowrap>no-data</td>
-<td nowrap>Legacy: 9 chunks/s. NVIDIA GB10 unified memory…</td>
-</tr>
-<tr>
-<td nowrap>qwen3.8-27b</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>GB10</td>
-<td nowrap>128GB unif.</td>
-<td nowrap>SGLang</td>
-<td nowrap>0.0.0.dev1+g5f55db35e</td>
-<td nowrap>no-data</td>
-<td nowrap>NVFP4</td>
-<td nowrap>120K</td>
-<td nowrap>no-data</td>
-<td nowrap>262144</td>
-<td nowrap>fp8_e4m3</td>
-<td nowrap>DFLASH</td>
-<td nowrap>0.7</td>
-<td nowrap>no-data</td>
-<td nowrap><a href="benchmarks/inference-speed/qwen3.8-27b/results/unranked/2026-08-24-emancypage-qwen3.8-27b-default-b7a371.json">emancypage</a></td>
-<td nowrap>2026-08-24</td>
-<td nowrap>1.0</td>
-<td nowrap>no-data</td>
-<td nowrap>Legacy: 7.9 chunks/s. Warm-cache TTFT. Default…</td>
-</tr>
-<tr>
-<td nowrap>qwen3.8-27b</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>RTX 5090</td>
-<td nowrap>32GB (?)</td>
-<td nowrap>llama.cpp</td>
-<td nowrap>b10582</td>
-<td nowrap>no-data</td>
-<td nowrap>UD-Q4_K_XL</td>
-<td nowrap>120K</td>
-<td nowrap>no-data</td>
-<td nowrap>240000</td>
-<td nowrap>q8_0</td>
-<td nowrap>mtp</td>
-<td nowrap>73</td>
-<td nowrap>no-data</td>
-<td nowrap><a href="benchmarks/inference-speed/qwen3.8-27b/results/high-end/2026-08-23-tensornom4d-qwen3.8-27b-204ff1.json">TensorNom4d</a></td>
-<td nowrap>2026-08-23</td>
-<td nowrap>1.0</td>
-<td nowrap>no-data</td>
-<td nowrap>Legacy: 63.9 chunks/s. PCIE 3.0</td>
-</tr>
-<tr>
-<td nowrap>qwen3.8-27b</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>RTX 5090</td>
-<td nowrap>32GB (?)</td>
-<td nowrap>llama.cpp</td>
-<td nowrap>b10582</td>
-<td nowrap>no-data</td>
-<td nowrap>UD-Q4_K_M</td>
-<td nowrap>75K</td>
-<td nowrap>no-data</td>
-<td nowrap>128000</td>
-<td nowrap>q4_0</td>
-<td nowrap>mtp</td>
-<td nowrap>34.5</td>
-<td nowrap>no-data</td>
-<td nowrap><a href="benchmarks/inference-speed/qwen3.8-27b/results/unranked/2026-08-23-tensornom4d-qwen3.8-27b-34a8f5.json">TensorNom4d</a></td>
-<td nowrap>2026-08-23</td>
-<td nowrap>1.0</td>
-<td nowrap>no-data</td>
-<td nowrap>Legacy: 82.7 chunks/s. PCIE 3.0</td>
-</tr>
-<tr>
-<td nowrap>qwen3.8-27b</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>RTX 5090</td>
-<td nowrap>32GB (?)</td>
-<td nowrap>llama.cpp</td>
-<td nowrap>b10488</td>
-<td nowrap>no-data</td>
-<td nowrap>UD-Q4_K_XL</td>
-<td nowrap>120K</td>
-<td nowrap>no-data</td>
-<td nowrap>240000</td>
-<td nowrap>q8_0</td>
-<td nowrap>mtp</td>
-<td nowrap>69.3</td>
-<td nowrap>no-data</td>
-<td nowrap><a href="benchmarks/inference-speed/qwen3.8-27b/results/high-end/2026-08-25-lasq88-qwen3.8-27b-459289.json">lasq88</a></td>
-<td nowrap>2026-08-25</td>
-<td nowrap>1.0</td>
-<td nowrap>no-data</td>
-<td nowrap>Legacy: 70.6 chunks/s.</td>
-</tr>
-<tr>
-<td nowrap>qwen4-35b-a3b</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>RTX 5090</td>
-<td nowrap>32GB (?)</td>
-<td nowrap>llama.cpp</td>
-<td nowrap>b13043</td>
-<td nowrap>no-data</td>
-<td nowrap>UD-Q4_K_M</td>
-<td nowrap>120K</td>
-<td nowrap>no-data</td>
-<td nowrap>240000</td>
-<td nowrap>q8_0</td>
-<td nowrap>off</td>
-<td nowrap>18.9</td>
-<td nowrap>no-data</td>
-<td nowrap><a href="benchmarks/inference-speed/qwen4-35b-a3b/results/high-end/2026-12-07-tensornom4d-qwen4-35b-a3b-53af25.json">TensorNom4d</a></td>
-<td nowrap>2026-12-07</td>
-<td nowrap>1.0</td>
-<td nowrap>no-data</td>
-<td nowrap>Legacy: 106.4 chunks/s. Unsloth UD-Q4_K_M…</td>
-</tr>
-<tr>
-<td nowrap>qwen4-35b-a3b</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>no-data</td>
-<td nowrap>RTX 5090</td>
-<td nowrap>32GB (?)</td>
-<td nowrap>llama.cpp</td>
-<td nowrap>b13043</td>
-<td nowrap>no-data</td>
-<td nowrap>Q4_K_M</td>
-<td nowrap>120K</td>
-<td nowrap>no-data</td>
-<td nowrap>240000</td>
-<td nowrap>q8_0</td>
-<td nowrap>off</td>
-<td nowrap>18.1</td>
-<td nowrap>no-data</td>
-<td nowrap><a href="benchmarks/inference-speed/qwen4-35b-a3b/results/unranked/2026-12-07-tensornom4d-qwen4-35b-a3b-aaf630.json">TensorNom4d</a></td>
-<td nowrap>2026-12-07</td>
-<td nowrap>1.0</td>
-<td nowrap>no-data</td>
-<td nowrap>Legacy: 116 chunks/s. Qwen4 baseline: LM Studio…</td>
-</tr>
 </tbody></table>
 
 <!-- leaderboard:end -->
@@ -410,7 +242,7 @@ Basalt, llama.cpp, vLLM, SGLang, MLX, Strata and other engines are welcome if th
 - `schema/result.schema.json`, `scripts/validate_results.py`, `scripts/speed_protocol.py`: validation.
 - `LEADERBOARD.md` and `LEADERBOARD.html`: generated Markdown and a self-contained filterable HTML table. Download/open the HTML locally (GitHub's Markdown viewer does not run JavaScript). CI validates and regenerates both on merge.
 
-Results whose `supersedes` field references an older result replace that row; otherwise each measured run remains visible. v1.1 uses actual token counts and remains visible with legacy metadata; v1.0 rows remain visible as historical entries, with no-data for token rates and the original chunk rates noted in the comments. Nothing is sent to GitHub by the runner.
+Results whose `supersedes` field references an older result replace that row; otherwise each measured run remains visible. v1.1 uses actual token counts and remains visible with legacy metadata; v1.0 submissions remain archived but are excluded from the leaderboard because their chunk counts are not actual token rates. Nothing is sent to GitHub by the runner.
 
 ## Attribution
 

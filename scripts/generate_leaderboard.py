@@ -7,7 +7,7 @@ only when the content actually changes.
 
 Current inference-speed results are one table, sorted by observed median decode
 speed, with a self-contained HTML filter/sort view. Compatible v1.1 runs remain
-visible; v1.0 rows are shown without ranking their chunk counts as token rates. No active hardware tiers or forced
+visible; v1.0 rows are archived because their chunk counts are not token rates. No active hardware tiers or forced
 engine recipes. Existing result paths are preserved. Superseded rows are hidden.
 Other benchmark types may retain their own configured presentation.
 
@@ -379,7 +379,7 @@ def stack_rows(entries, cfg):
         ranked=not e['_historical'] and is_rankable(rate)
         return (not ranked, -rate if ranked else 0, str(h.get('gpu') or '').lower(), str(s.get('engine') or d.get('tool',{}).get('name','')).lower(), str(h.get('driver','')), e['id'])
     rows=[]
-    for e in sorted(entries,key=key):
+    for e in sorted((e for e in entries if not e['_historical']),key=key):
         d=e['data'];h=d.get('hardware') or {};s=d.get('settings') or {};m=d.get('metrics') or {};v=d.get('variant') or {};t=d.get('tool') or {}
         engine=s.get('engine') or ('llama.cpp' if 'llama' in t.get('name','').lower() else t.get('name','unknown').split(' + ')[0])
         gpu,mem=compact_hardware(h)
@@ -389,13 +389,6 @@ def stack_rows(entries, cfg):
         if estimate is None and is_rankable(p) and is_rankable(ttft) and ttft>0:estimate=p/ttft
         spec=s.get('speculation') or s.get('speculative_algorithm') or ('mtp' if s.get('mtp_enabled') is True else 'off' if s.get('mtp_enabled') is False else 'unknown')
         decode=m.get('token_generation_tps'); output=m.get('completion_tokens_actual'); comment=d.get('comment','') or ''
-        if e['_historical']:
-            # Old rates counted SSE chunks. Never present them as token throughput.
-            if d.get('protocol_version')=='1.0' and is_rankable(decode):
-                note=f'Legacy: {fmt_num(decode)} chunks/s.'
-                if s.get('prefix_cache_reuse'):note+=' Warm-cache TTFT.'
-                comment=(note+' '+comment).strip()
-            decode=estimate=None
         values=[d.get('model_family',''),fmt_num(estimate),fmt_num(decode),peak_decode_cell(e),gpu,mem,engine,t.get('version','unknown'),h.get('driver','unknown'),v.get('quantization','unknown'),workload,fmt_num(p),ctx_cell(d),kv_cell(d),spec,fmt_num(ttft),fmt_num(output),d.get('contributor','?'),d.get('date',''),d.get('protocol_version',''),flat_setting_cell(s.get('thinking_enabled',False if d.get('protocol_version')=='1.1' else None)),comment]
         values=['no-data' if value is None or str(value).strip().lower() in ('','unknown') else value for value in values]
         # Unit-test records need not have an on-disk path.
@@ -436,7 +429,7 @@ def render_type(tname, live_entries, config_entry):
     if config_entry.get('flat_leaderboard'):
         rows,historical=stack_rows(live_entries,config_entry)
         lines.extend(['[Download/open the interactive leaderboard](LEADERBOARD.html) for sorting and filters. Filter by model and workload for like-for-like comparisons. Decode is the median; peak decode is the fastest full measured repetition, not an instantaneous burst. Prefill is estimated from input tokens / TTFT (legacy v1.1 uses the reported medians). Memory: ded. = dedicated, unif. = unified, (?) = unreported. Click a contributor to see the full result.',''])
-        if historical:lines.extend([f'_{historical} historical result(s) appear with no-data for incompatible token rates and sort below measured decode rates. v1.0 reported stream chunks, not tokens; original chunk rates appear in Comment. Missing measurements and metadata are marked no-data._',''])
+        if historical:lines.extend([f'_{historical} historical result(s) are preserved in the repository but excluded: v1.0 counted stream chunks, not actual tokens. Missing metadata in comparable results is marked no-data._',''])
         lines.extend(stack_table(rows) if rows else ['_No comparable measurements yet._']);lines.append('')
         return lines,warnings
 
@@ -732,7 +725,7 @@ def render_html(config, root):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLM Community Benchmarks</title>
 <style>body{font:15px system-ui,sans-serif;background:#f4f6f8;color:#152235;margin:0;padding:28px}h1{margin:0 0 10px}p{max-width:1000px;line-height:1.5}.filters{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}label{display:flex;flex-direction:column;font-size:12px;font-weight:650;gap:5px}select,input,button{font:inherit;padding:7px 10px;border:1px solid #c8d1dd;border-radius:5px;background:white;color:#152235}button{cursor:pointer}button:hover{background:#eaf1fa}.wrap{overflow:auto;background:white;border:1px solid #d5dde7;border-radius:8px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #e7ebf0}th{background:#edf2f7;position:sticky;top:0}th button{background:transparent;border:none;font-weight:700;font-size:13px;padding:0}tr:hover td{background:#f3f7fc}td:nth-child(3){font-weight:750;color:#086f65}a{color:#075f9d}#count{color:#526373}</style></head><body>
 <h1>LLM Community Benchmarks</h1><p>Local inference stacks, sorted by median decode tokens/s. Choose the same model and workload for comparable speed. No hardware tiers or forced runtimes. Prefill is an estimate including request overhead; peak decode is the fastest complete repetition, not an instantaneous burst. Memory: ded. = dedicated, unif. = unified, (?) = unreported.</p>
-<div class="filters">'''+filters+'''<label>Search<input id="search" type="search" placeholder="Any text"></label><button id="reset">Reset filters</button></div><p id="count"></p><div class="wrap"><table id="board"><thead><tr>'''+head+'''</tr></thead><tbody>'''+''.join(body)+'''</tbody></table></div><p>'''+str(historical)+''' historical results shown with no-data for incompatible token rates (v1.0 counted stream chunks). Original chunk rates are in Comment; missing data is marked no-data. Result links open original JSON; raw evidence is alongside it.</p>
+<div class="filters">'''+filters+'''<label>Search<input id="search" type="search" placeholder="Any text"></label><button id="reset">Reset filters</button></div><p id="count"></p><div class="wrap"><table id="board"><thead><tr>'''+head+'''</tr></thead><tbody>'''+''.join(body)+'''</tbody></table></div><p>'''+str(historical)+''' historical results archived and excluded (v1.0 counted stream chunks, not tokens). Missing metadata is marked no-data. Result links open original JSON; raw evidence is alongside it.</p>
 <script>(()=>{const tbody=document.querySelector('#board tbody'), rows=[...tbody.rows], selects=[...document.querySelectorAll('[data-filter]')], search=document.querySelector('#search');const text=(r,i)=>r.cells[i].textContent;for(const s of selects){for(const v of [...new Set(rows.map(r=>text(r,+s.dataset.filter)))].sort()){if(v){const o=document.createElement('option');o.value=v;o.textContent=v;s.append(o)}}}function filter(){let n=0;const q=search.value.toLowerCase();for(const r of rows){const show=selects.every(s=>!s.value||text(r,+s.dataset.filter)===s.value)&&r.textContent.toLowerCase().includes(q);r.hidden=!show;if(show)n++}document.querySelector('#count').textContent=n+' of '+rows.length+' results'}const buttons=[...document.querySelectorAll('[data-col]')], defaultColumn=+buttons.find(b=>b.textContent==='Decode t/s').dataset.col, numeric=new Set(buttons.filter(b=>b.dataset.numeric==='1').map(b=>+b.dataset.col));let column=defaultColumn,descending=true;function sort(){rows.sort((a,b)=>{const x=text(a,column),y=text(b,column);if(numeric.has(column)){const missingX=x==='no-data'||x===''||!Number.isFinite(Number(x)),missingY=y==='no-data'||y===''||!Number.isFinite(Number(y));if(missingX||missingY)return Number(missingX)-Number(missingY);return (descending?-1:1)*(Number(x)-Number(y))}return (descending?-1:1)*x.localeCompare(y)});rows.forEach(r=>tbody.append(r));filter()}document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const c=+b.dataset.col;descending=c===column?!descending:numeric.has(c);column=c;sort()});selects.forEach(s=>s.onchange=filter);search.oninput=filter;document.querySelector('#reset').onclick=()=>{selects.forEach(s=>s.value='');search.value='';column=defaultColumn;descending=true;sort()};sort()})();</script></body></html>\n'''
 
 
