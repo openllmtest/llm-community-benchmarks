@@ -1,0 +1,2519 @@
+Engine configuration/startup evidence (contributor-supplied, redact credentials and personal paths):
+WhiteMoonsoil omega-2.55m-fp32-s41011 | proprietary base LM | speed only | raw user text plus BOS | greedy, first EOS stops | no template or thinking | batch=1 | one active request | full GPU | PyTorch 2.13.0+cu130 CUDA Graphs | no speculative generation | no prefix or session cache | fresh zero state each request | context cap 524288 incl output | 512 B of history (weights, work buffers excluded) | fixed model tables shared across prompts
+
+Warmup SSE:
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" and"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" d"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"og"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" named"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" Max"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" Tom"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" lik"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ed"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" to"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" play"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" with"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" his"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" friend"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"s"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" One"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" day"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" Tom"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" saw"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" and"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":"length","delta":{"content":""}}]}
+
+data: {"usage":{"prompt_tokens":4,"completion_tokens":40,"total_tokens":44,"prompt_tokens_details":{"cached_tokens":0}},"choices":[]}
+
+data: [DONE]
+
+
+Run 1 measurement: {"prompt_tokens": 279131, "completion_tokens": 400, "ttft_s": 3.5714494999992894, "decode_tps": 3244.622646155481, "cached_tokens": 0, "streamed_chunks": 400}
+SSE:
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" The"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" be"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ar"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" and"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" the"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" The"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" and"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" the"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" The"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" and"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" the"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" The"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":"length","delta":{"content":""}}]}
+
+data: {"usage":{"prompt_tokens":279131,"completion_tokens":400,"total_tokens":279531,"prompt_tokens_details":{"cached_tokens":0}},"choices":[]}
+
+data: [DONE]
+
+
+Run 2 measurement: {"prompt_tokens": 279131, "completion_tokens": 400, "ttft_s": 7.829010499990545, "decode_tps": 1409.3931117586262, "cached_tokens": 0, "streamed_chunks": 400}
+SSE:
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" The"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" be"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ar"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" and"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" the"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" The"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" and"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" the"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" The"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" and"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" the"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" The"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":"length","delta":{"content":""}}]}
+
+data: {"usage":{"prompt_tokens":279131,"completion_tokens":400,"total_tokens":279531,"prompt_tokens_details":{"cached_tokens":0}},"choices":[]}
+
+data: [DONE]
+
+
+Run 3 measurement: {"prompt_tokens": 279131, "completion_tokens": 400, "ttft_s": 8.64284340001177, "decode_tps": 1234.2425793138473, "cached_tokens": 0, "streamed_chunks": 400}
+SSE:
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" The"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" be"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ar"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" and"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" the"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" The"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" and"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" the"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" The"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" and"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" the"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" The"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" not"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"ig"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":","}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" red"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"all"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":"."}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" It"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" is"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" a"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":null,"delta":{"content":" b"}}]}
+
+data: {"choices":[{"index":0,"finish_reason":"length","delta":{"content":""}}]}
+
+data: {"usage":{"prompt_tokens":279131,"completion_tokens":400,"total_tokens":279531,"prompt_tokens_details":{"cached_tokens":0}},"choices":[]}
+
+data: [DONE]
+
+
+Medians: {"token_generation_tps": 1409.393, "ttft_s": 7.829, "prompt_tokens_actual": 279131, "completion_tokens_actual": 400, "prefill_tps_estimate": 35653.42, "peak_decode_tps": 3244.623}

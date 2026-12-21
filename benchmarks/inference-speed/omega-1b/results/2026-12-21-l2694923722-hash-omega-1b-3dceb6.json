@@ -1,0 +1,82 @@
+{
+  "model_family": "omega-1b",
+  "contributor": "l2694923722-hash",
+  "tool": {
+    "name": "WhiteMoonsoil Omega runtime + common streaming probe",
+    "version": "2026.12.21 / torch 2.13.0+cu130"
+  },
+  "variant": {
+    "quantization": "BF16",
+    "repo_id": "WhiteMoonsoil-OmegaLab/omega-1b-10b-bf16 (private)",
+    "file": "omega-1b-a100-plus10000000000.pt"
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "memory_kind": "dedicated",
+    "vram_gb": 12,
+    "ram_gb": 32,
+    "driver": "591.86",
+    "os": "Windows 11",
+    "cpu": "AMD Ryzen 9 8945HX"
+  },
+  "settings": {
+    "engine": "Omega PyTorch CUDA Graphs",
+    "context_length": 524288,
+    "kv_cache_quant": "none (recurrent, no KV cache)",
+    "speculation": "none",
+    "thinking_enabled": false,
+    "request_extras": {
+      "temperature": 0,
+      "cache_prompt": false
+    },
+    "token_count_method": "usage.completion_tokens",
+    "concurrent_requests": 1,
+    "prompt_cache_disabled": true,
+    "repetitions": 3,
+    "generation_limit": 400,
+    "prompt_preset": "Prompt_35_000_tkn.txt",
+    "prompt_tokens": 35000,
+    "prompt_sha256": "71ab27ce5759aec67dbebe949d4ccda22bb2d6dce324b9cb1c395be64d8ea5da",
+    "cache_evidence": "reported-zero"
+  },
+  "comment": "1,000,335,360 parameters. 10B continuation targets. Private base model. Pure inference speed. Responses may repeat or make no sense. No answer quality or recall claim. No retrieval.",
+  "benchmark_type": "inference-speed",
+  "protocol_version": "1.2",
+  "date": "2026-12-21",
+  "result_id": "2026-12-21-l2694923722-hash-omega-1b-3dceb6",
+  "raw_output_file": "2026-12-21-l2694923722-hash-omega-1b-3dceb6.raw.txt",
+  "measurements": [
+    {
+      "prompt_tokens": 86649,
+      "completion_tokens": 400,
+      "ttft_s": 6.937251399998786,
+      "decode_tps": 574.9703890191246,
+      "cached_tokens": 0,
+      "streamed_chunks": 400
+    },
+    {
+      "prompt_tokens": 86649,
+      "completion_tokens": 400,
+      "ttft_s": 7.910152199998265,
+      "decode_tps": 439.3435197301049,
+      "cached_tokens": 0,
+      "streamed_chunks": 400
+    },
+    {
+      "prompt_tokens": 86649,
+      "completion_tokens": 400,
+      "ttft_s": 9.277822300005937,
+      "decode_tps": 393.8085421024599,
+      "cached_tokens": 0,
+      "streamed_chunks": 400
+    }
+  ],
+  "metrics": {
+    "token_generation_tps": 439.344,
+    "ttft_s": 7.91,
+    "prompt_tokens_actual": 86649,
+    "completion_tokens_actual": 400,
+    "prefill_tps_estimate": 10954.151,
+    "peak_decode_tps": 574.97
+  }
+}
