@@ -40,6 +40,54 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 </tr></thead>
 <tbody>
 <tr>
+<td nowrap>omega-2-55m</td>
+<td nowrap>86646.37</td>
+<td nowrap>3528.2</td>
+<td nowrap>3544.4</td>
+<td nowrap>RTX 5070 Ti Laptop GPU</td>
+<td nowrap>12GB ded.</td>
+<td nowrap>Omega PyTorch CUDA Graphs</td>
+<td nowrap>2026.12.21 / torch 2.13.0+cu130</td>
+<td nowrap>591.86</td>
+<td nowrap>FP32</td>
+<td nowrap>35K</td>
+<td nowrap>86649</td>
+<td nowrap>524288</td>
+<td nowrap>none (recurrent, no KV cache)</td>
+<td nowrap>none</td>
+<td nowrap>1</td>
+<td nowrap>400</td>
+<td nowrap><a href="benchmarks/inference-speed/omega-2-55m/results/2026-12-21-l2694923722-hash-omega-2-55m-4d3355.json">l2694923722-hash</a></td>
+<td nowrap>2026-12-21</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>2,552,960 parameters. Seed 41011, 524,288…</td>
+</tr>
+<tr>
+<td nowrap>omega-2-55m</td>
+<td nowrap>35653.42</td>
+<td nowrap>1409.39</td>
+<td nowrap>3244.62</td>
+<td nowrap>RTX 5070 Ti Laptop GPU</td>
+<td nowrap>12GB ded.</td>
+<td nowrap>Omega PyTorch CUDA Graphs</td>
+<td nowrap>2026.12.21 / torch 2.13.0+cu130</td>
+<td nowrap>591.86</td>
+<td nowrap>FP32</td>
+<td nowrap>120K</td>
+<td nowrap>279131</td>
+<td nowrap>524288</td>
+<td nowrap>none (recurrent, no KV cache)</td>
+<td nowrap>none</td>
+<td nowrap>7.829</td>
+<td nowrap>400</td>
+<td nowrap><a href="benchmarks/inference-speed/omega-2-55m/results/2026-12-21-l2694923722-hash-omega-2-55m-2a86d4.json">l2694923722-hash</a></td>
+<td nowrap>2026-12-21</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>2,552,960 parameters. Seed 41011, 524,288…</td>
+</tr>
+<tr>
 <td nowrap>qwen4-35b-a3b</td>
 <td nowrap>24217.11</td>
 <td nowrap>477.18</td>
@@ -88,6 +136,30 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 <td nowrap>491,520 context; all 10,240 expert slots…</td>
 </tr>
 <tr>
+<td nowrap>omega-1b</td>
+<td nowrap>10954.15</td>
+<td nowrap>439.34</td>
+<td nowrap>574.97</td>
+<td nowrap>RTX 5070 Ti Laptop GPU</td>
+<td nowrap>12GB ded.</td>
+<td nowrap>Omega PyTorch CUDA Graphs</td>
+<td nowrap>2026.12.21 / torch 2.13.0+cu130</td>
+<td nowrap>591.86</td>
+<td nowrap>BF16</td>
+<td nowrap>35K</td>
+<td nowrap>86649</td>
+<td nowrap>524288</td>
+<td nowrap>none (recurrent, no KV cache)</td>
+<td nowrap>none</td>
+<td nowrap>7.91</td>
+<td nowrap>400</td>
+<td nowrap><a href="benchmarks/inference-speed/omega-1b/results/2026-12-21-l2694923722-hash-omega-1b-3dceb6.json">l2694923722-hash</a></td>
+<td nowrap>2026-12-21</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>1,000,335,360 parameters. 10B continuation…</td>
+</tr>
+<tr>
 <td nowrap>qwen4-35b-a3b</td>
 <td nowrap>24579.95</td>
 <td nowrap>425.17</td>
@@ -134,6 +206,30 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 <td nowrap>1.2</td>
 <td nowrap>off</td>
 <td nowrap>Basalt dflash2; 240K allocation, full expert…</td>
+</tr>
+<tr>
+<td nowrap>omega-1b</td>
+<td nowrap>6958.36</td>
+<td nowrap>339.01</td>
+<td nowrap>345.85</td>
+<td nowrap>RTX 5070 Ti Laptop GPU</td>
+<td nowrap>12GB ded.</td>
+<td nowrap>Omega PyTorch CUDA Graphs</td>
+<td nowrap>2026.12.21 / torch 2.13.0+cu130</td>
+<td nowrap>591.86</td>
+<td nowrap>BF16</td>
+<td nowrap>120K</td>
+<td nowrap>279131</td>
+<td nowrap>524288</td>
+<td nowrap>none (recurrent, no KV cache)</td>
+<td nowrap>none</td>
+<td nowrap>40.114</td>
+<td nowrap>400</td>
+<td nowrap><a href="benchmarks/inference-speed/omega-1b/results/2026-12-21-l2694923722-hash-omega-1b-08df1e.json">l2694923722-hash</a></td>
+<td nowrap>2026-12-21</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>1,000,335,360 parameters. 10B continuation…</td>
 </tr>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
