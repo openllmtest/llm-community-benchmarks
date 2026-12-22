@@ -1,6 +1,6 @@
 # Inference-speed protocol v1.2 ? engine-neutral
 
-**Standardize the measurement, not the inference stack.** No VRAM tiers or mandatory model pack, quant, engine, build, context allocation, KV format or speculative decoding strategy. Record the actual settings. A newer, more efficient engine is a valid configuration, not a protocol violation. The leaderboard sorts by median decode t/s; filter by the same base model, workload, quantization and relevant settings for a meaningful comparison.
+**Standardize the measurement, not the inference stack.** No VRAM tiers or mandatory model pack, quant, engine, build, context allocation, KV format or speculative decoding strategy. Record the actual settings. A newer, more efficient engine is a valid configuration, not a protocol violation. The leaderboard groups rows by model. Within each group, median decode t/s is ordered from highest to lowest, with GPU name breaking ties. Filter by the same workload, quantization and relevant settings for a meaningful comparison.
 
 ## Workloads and measurement
 

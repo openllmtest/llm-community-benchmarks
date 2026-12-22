@@ -7,7 +7,7 @@ Community-collected **local inference performance**. Choose the best engine, mod
 <!-- leaderboard:begin -->
 ### Inference speed
 
-One leaderboard of measured local inference stacks, sorted by median decode speed. Filter by model and workload before comparing speeds; hardware, engine, quantization and runtime settings are contributor choices. No tiers.
+Runs are grouped by model. Within each group, median decode speed is ordered from highest to lowest, with GPU name breaking ties. Filter by workload for comparable speeds. Hardware, engine, quantization and runtime settings are contributor choices.
 
 [Download/open the interactive leaderboard](LEADERBOARD.html) for sorting and filters. Filter by model and workload for like-for-like comparisons. Decode is the median; peak decode is the fastest full measured repetition, not an instantaneous burst. Prefill is estimated from input tokens / TTFT (legacy v1.1 uses the reported medians). Memory: ded. = dedicated, unif. = unified, (?) = unreported. Click a contributor to see the full result.
 
@@ -38,7 +38,59 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 <th nowrap>Thinking</th>
 <th nowrap>Comment</th>
 </tr></thead>
-<tbody>
+<tbody aria-label="omega-1b">
+<tr class="model-group"><th scope="rowgroup" colspan="22">omega-1b</th></tr>
+<tr>
+<td nowrap>omega-1b</td>
+<td nowrap>10954.15</td>
+<td nowrap>439.34</td>
+<td nowrap>574.97</td>
+<td nowrap>RTX 5070 Ti Laptop GPU</td>
+<td nowrap>12GB ded.</td>
+<td nowrap>Omega PyTorch CUDA Graphs</td>
+<td nowrap>2026.12.21 / torch 2.13.0+cu130</td>
+<td nowrap>591.86</td>
+<td nowrap>BF16</td>
+<td nowrap>35K</td>
+<td nowrap>86649</td>
+<td nowrap>524288</td>
+<td nowrap>none (recurrent, no KV cache)</td>
+<td nowrap>none</td>
+<td nowrap>7.91</td>
+<td nowrap>400</td>
+<td nowrap><a href="benchmarks/inference-speed/omega-1b/results/2026-12-21-l2694923722-hash-omega-1b-3dceb6.json">l2694923722-hash</a></td>
+<td nowrap>2026-12-21</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>1,000,335,360 parameters. 10B continuation…</td>
+</tr>
+<tr>
+<td nowrap>omega-1b</td>
+<td nowrap>6958.36</td>
+<td nowrap>339.01</td>
+<td nowrap>345.85</td>
+<td nowrap>RTX 5070 Ti Laptop GPU</td>
+<td nowrap>12GB ded.</td>
+<td nowrap>Omega PyTorch CUDA Graphs</td>
+<td nowrap>2026.12.21 / torch 2.13.0+cu130</td>
+<td nowrap>591.86</td>
+<td nowrap>BF16</td>
+<td nowrap>120K</td>
+<td nowrap>279131</td>
+<td nowrap>524288</td>
+<td nowrap>none (recurrent, no KV cache)</td>
+<td nowrap>none</td>
+<td nowrap>40.114</td>
+<td nowrap>400</td>
+<td nowrap><a href="benchmarks/inference-speed/omega-1b/results/2026-12-21-l2694923722-hash-omega-1b-08df1e.json">l2694923722-hash</a></td>
+<td nowrap>2026-12-21</td>
+<td nowrap>1.2</td>
+<td nowrap>off</td>
+<td nowrap>1,000,335,360 parameters. 10B continuation…</td>
+</tr>
+</tbody>
+<tbody aria-label="omega-2-55m">
+<tr class="model-group"><th scope="rowgroup" colspan="22">omega-2-55m</th></tr>
 <tr>
 <td nowrap>omega-2-55m</td>
 <td nowrap>86646.37</td>
@@ -87,6 +139,9 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 <td nowrap>off</td>
 <td nowrap>2,552,960 parameters. Seed 41011, 524,288…</td>
 </tr>
+</tbody>
+<tbody aria-label="qwen4-35b-a3b">
+<tr class="model-group"><th scope="rowgroup" colspan="22">qwen4-35b-a3b</th></tr>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
 <td nowrap>24217.11</td>
@@ -136,30 +191,6 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 <td nowrap>491,520 context; all 10,240 expert slots…</td>
 </tr>
 <tr>
-<td nowrap>omega-1b</td>
-<td nowrap>10954.15</td>
-<td nowrap>439.34</td>
-<td nowrap>574.97</td>
-<td nowrap>RTX 5070 Ti Laptop GPU</td>
-<td nowrap>12GB ded.</td>
-<td nowrap>Omega PyTorch CUDA Graphs</td>
-<td nowrap>2026.12.21 / torch 2.13.0+cu130</td>
-<td nowrap>591.86</td>
-<td nowrap>BF16</td>
-<td nowrap>35K</td>
-<td nowrap>86649</td>
-<td nowrap>524288</td>
-<td nowrap>none (recurrent, no KV cache)</td>
-<td nowrap>none</td>
-<td nowrap>7.91</td>
-<td nowrap>400</td>
-<td nowrap><a href="benchmarks/inference-speed/omega-1b/results/2026-12-21-l2694923722-hash-omega-1b-3dceb6.json">l2694923722-hash</a></td>
-<td nowrap>2026-12-21</td>
-<td nowrap>1.2</td>
-<td nowrap>off</td>
-<td nowrap>1,000,335,360 parameters. 10B continuation…</td>
-</tr>
-<tr>
 <td nowrap>qwen4-35b-a3b</td>
 <td nowrap>24579.95</td>
 <td nowrap>425.17</td>
@@ -206,30 +237,6 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 <td nowrap>1.2</td>
 <td nowrap>off</td>
 <td nowrap>Basalt dflash2; 240K allocation, full expert…</td>
-</tr>
-<tr>
-<td nowrap>omega-1b</td>
-<td nowrap>6958.36</td>
-<td nowrap>339.01</td>
-<td nowrap>345.85</td>
-<td nowrap>RTX 5070 Ti Laptop GPU</td>
-<td nowrap>12GB ded.</td>
-<td nowrap>Omega PyTorch CUDA Graphs</td>
-<td nowrap>2026.12.21 / torch 2.13.0+cu130</td>
-<td nowrap>591.86</td>
-<td nowrap>BF16</td>
-<td nowrap>120K</td>
-<td nowrap>279131</td>
-<td nowrap>524288</td>
-<td nowrap>none (recurrent, no KV cache)</td>
-<td nowrap>none</td>
-<td nowrap>40.114</td>
-<td nowrap>400</td>
-<td nowrap><a href="benchmarks/inference-speed/omega-1b/results/2026-12-21-l2694923722-hash-omega-1b-08df1e.json">l2694923722-hash</a></td>
-<td nowrap>2026-12-21</td>
-<td nowrap>1.2</td>
-<td nowrap>off</td>
-<td nowrap>1,000,335,360 parameters. 10B continuation…</td>
 </tr>
 <tr>
 <td nowrap>qwen4-35b-a3b</td>
@@ -303,7 +310,8 @@ _7 historical result(s) are preserved in the repository but excluded: v1.0 count
 <td nowrap>off</td>
 <td nowrap>MTP off, 240k allocation; 120496 actual prompt…</td>
 </tr>
-</tbody></table>
+</tbody>
+</table>
 
 <!-- leaderboard:end -->
 

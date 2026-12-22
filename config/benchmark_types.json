@@ -1,7 +1,7 @@
 {
   "inference-speed": {
     "title": "Inference speed",
-    "description": "One leaderboard of measured local inference stacks, sorted by median decode speed. Filter by model and workload before comparing speeds; hardware, engine, quantization and runtime settings are contributor choices. No tiers.",
+    "description": "Runs are grouped by model. Within each group, median decode speed is ordered from highest to lowest, with GPU name breaking ties. Filter by workload for comparable speeds. Hardware, engine, quantization and runtime settings are contributor choices.",
     "protocol_version": "1.2",
     "legacy_protocol_versions": [
       "1.0",

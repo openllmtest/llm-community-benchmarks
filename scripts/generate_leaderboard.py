@@ -5,8 +5,8 @@ Stdlib only. Deterministic output (no timestamps) so the file is stable:
 the publish workflow re-runs this on every merge to main and commits it
 only when the content actually changes.
 
-Current inference-speed results are one table, sorted by observed median decode
-speed, with a self-contained HTML filter/sort view. Compatible v1.1 runs remain
+Current inference-speed results are grouped by model in one table, with a
+self-contained HTML filter/sort view. Compatible v1.1 runs remain
 visible; v1.0 rows are archived because their chunk counts are not token rates. No active hardware tiers or forced
 engine recipes. Existing result paths are preserved. Superseded rows are hidden.
 Other benchmark types may retain their own configured presentation.
@@ -25,6 +25,7 @@ import re
 import statistics
 import sys
 from html import escape
+from itertools import groupby
 
 
 def collect_results(root):
@@ -381,8 +382,17 @@ def stack_rows(entries, cfg):
     def key(e):
         d=e['data'];s=d.get('settings') or {};h=d.get('hardware') or {};m=d.get('metrics') or {}
         rate=m.get('token_generation_tps')
-        ranked=not e['_historical'] and is_rankable(rate)
-        return (not ranked, -rate if ranked else 0, str(h.get('gpu') or '').lower(), str(s.get('engine') or d.get('tool',{}).get('name','')).lower(), str(h.get('driver','')), e['id'])
+        ranked=is_rankable(rate)
+        gpu,_=compact_hardware(h)
+        return (
+            d['model_family'].casefold(),
+            not ranked,
+            -rate if ranked else 0,
+            gpu.casefold(),
+            str(s.get('engine') or d.get('tool',{}).get('name','')).casefold(),
+            str(h.get('driver','')),
+            e['id'],
+        )
     rows=[]
     for e in sorted((e for e in entries if not e['_historical']),key=key):
         d=e['data'];h=d.get('hardware') or {};s=d.get('settings') or {};m=d.get('metrics') or {};v=d.get('variant') or {};t=d.get('tool') or {}
@@ -402,16 +412,31 @@ def stack_rows(entries, cfg):
     return rows,sum(e['_historical'] for e in entries)
 
 
+def stack_bodies(rows, *, interactive=False):
+    """Keep the rows for one model in the same table body."""
+    lines = []
+    cell = '<td>' if interactive else '<td nowrap>'
+    for model, group in groupby(rows, key=lambda row: row[0][0]):
+        label = html_escape(model)
+        lines.append(f'<tbody aria-label="{label}">')
+        lines.append(f'<tr class="model-group"><th scope="rowgroup" colspan="{len(STACK_HEADERS)}">{label}</th></tr>')
+        for values, path in group:
+            lines.append('<tr>')
+            for header, value in zip(STACK_HEADERS, values):
+                if header == 'Comment' and not interactive:
+                    value = comment_cell(value)
+                rendered = html_escape(value)
+                if header == 'Contributor' and path:
+                    rendered = f'<a href="{html_escape(path)}">{rendered}</a>'
+                lines.append(f'{cell}{rendered}</td>')
+            lines.append('</tr>')
+        lines.append('</tbody>')
+    return lines
+
+
 def stack_table(rows):
-    lines=['<table>','<thead><tr>']+['<th nowrap>'+html_escape(h)+'</th>' for h in STACK_HEADERS]+['</tr></thead>','<tbody>']
-    for values,path in rows:
-        lines.append('<tr>')
-        for i,value in enumerate(values):
-            rendered=html_escape(comment_cell(value) if STACK_HEADERS[i]=='Comment' else value)
-            if STACK_HEADERS[i]=='Contributor' and path:rendered='<a href="'+html_escape(path)+'">'+rendered+'</a>'
-            lines.append('<td nowrap>'+rendered+'</td>')
-        lines.append('</tr>')
-    return lines+['</tbody></table>']
+    head = [f'<th nowrap>{html_escape(header)}</th>' for header in STACK_HEADERS]
+    return ['<table>', '<thead><tr>', *head, '</tr></thead>', *stack_bodies(rows), '</table>']
 
 
 def render_type(tname, live_entries, config_entry):
@@ -719,19 +744,94 @@ def render_html(config, root):
     cfg=config['inference-speed'];rows,historical=stack_rows([e for e in live if e['_type']=='inference-speed'],cfg)
     numeric_headers = {'Decode t/s', 'Peak decode t/s', 'Prefill est. t/s', 'TTFT s', 'Input tokens', 'Output tokens', 'Context'}
     head=''.join(f'<th><button data-col="{i}" data-numeric="{int(h in numeric_headers)}">{escape(h)}</button></th>' for i,h in enumerate(STACK_HEADERS))
-    body=[]
-    for values,path in rows:
-        cells=[]
-        for i,v in enumerate(values):
-            val=escape(str(v));cells.append(f'<td><a href="{escape(path,quote=True)}">{val}</a></td>' if STACK_HEADERS[i]=='Contributor' and path else f'<td>{val}</td>')
-        body.append('<tr>'+''.join(cells)+'</tr>')
+    body = ''.join(stack_bodies(rows, interactive=True))
     filters=''.join(f'<label>{escape(STACK_HEADERS[i])}<select data-filter="{i}"><option value="">All</option></select></label>' for i in (STACK_HEADERS.index(h) for h in ('Model','GPU','Memory','Engine','Build','GPU driver','Quant','Workload','Speculation','Thinking')))
     return '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLM Community Benchmarks</title>
-<style>body{font:15px system-ui,sans-serif;background:#f4f6f8;color:#152235;margin:0;padding:28px}h1{margin:0 0 10px}p{max-width:1000px;line-height:1.5}.filters{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}label{display:flex;flex-direction:column;font-size:12px;font-weight:650;gap:5px}select,input,button{font:inherit;padding:7px 10px;border:1px solid #c8d1dd;border-radius:5px;background:white;color:#152235}button{cursor:pointer}button:hover{background:#eaf1fa}.wrap{overflow:auto;background:white;border:1px solid #d5dde7;border-radius:8px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #e7ebf0}th{background:#edf2f7;position:sticky;top:0}th button{background:transparent;border:none;font-weight:700;font-size:13px;padding:0}tr:hover td{background:#f3f7fc}td:nth-child(3){font-weight:750;color:#086f65}a{color:#075f9d}#count{color:#526373}</style></head><body>
-<h1>LLM Community Benchmarks</h1><p>Local inference stacks, sorted by median decode tokens/s. Choose the same model and workload for comparable speed. No hardware tiers or forced runtimes. Prefill is an estimate including request overhead; peak decode is the fastest complete repetition, not an instantaneous burst. Memory: ded. = dedicated, unif. = unified, (?) = unreported.</p>
-<div class="filters">'''+filters+'''<label>Search<input id="search" type="search" placeholder="Any text"></label><button id="reset">Reset filters</button></div><p id="count"></p><div class="wrap"><table id="board"><thead><tr>'''+head+'''</tr></thead><tbody>'''+''.join(body)+'''</tbody></table></div><p>'''+str(historical)+''' historical results archived and excluded (v1.0 counted stream chunks, not tokens). Missing metadata is marked no-data. Result links open original JSON; raw evidence is alongside it.</p>
-<script>(()=>{const tbody=document.querySelector('#board tbody'), rows=[...tbody.rows], selects=[...document.querySelectorAll('[data-filter]')], search=document.querySelector('#search');const text=(r,i)=>r.cells[i].textContent;for(const s of selects){for(const v of [...new Set(rows.map(r=>text(r,+s.dataset.filter)))].sort()){if(v){const o=document.createElement('option');o.value=v;o.textContent=v;s.append(o)}}}function filter(){let n=0;const q=search.value.toLowerCase();for(const r of rows){const show=selects.every(s=>!s.value||text(r,+s.dataset.filter)===s.value)&&r.textContent.toLowerCase().includes(q);r.hidden=!show;if(show)n++}document.querySelector('#count').textContent=n+' of '+rows.length+' results'}const buttons=[...document.querySelectorAll('[data-col]')], defaultColumn=+buttons.find(b=>b.textContent==='Decode t/s').dataset.col, numeric=new Set(buttons.filter(b=>b.dataset.numeric==='1').map(b=>+b.dataset.col));let column=defaultColumn,descending=true;function sort(){rows.sort((a,b)=>{const x=text(a,column),y=text(b,column);if(numeric.has(column)){const missingX=x==='no-data'||x===''||!Number.isFinite(Number(x)),missingY=y==='no-data'||y===''||!Number.isFinite(Number(y));if(missingX||missingY)return Number(missingX)-Number(missingY);return (descending?-1:1)*(Number(x)-Number(y))}return (descending?-1:1)*x.localeCompare(y)});rows.forEach(r=>tbody.append(r));filter()}document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const c=+b.dataset.col;descending=c===column?!descending:numeric.has(c);column=c;sort()});selects.forEach(s=>s.onchange=filter);search.oninput=filter;document.querySelector('#reset').onclick=()=>{selects.forEach(s=>s.value='');search.value='';column=defaultColumn;descending=true;sort()};sort()})();</script></body></html>\n'''
+<style>body{font:15px system-ui,sans-serif;background:#f4f6f8;color:#152235;margin:0;padding:28px}h1{margin:0 0 10px}p{max-width:1000px;line-height:1.5}.filters{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}label{display:flex;flex-direction:column;font-size:12px;font-weight:650;gap:5px}select,input,button{font:inherit;padding:7px 10px;border:1px solid #c8d1dd;border-radius:5px;background:white;color:#152235}button{cursor:pointer}button:hover{background:#eaf1fa}.wrap{overflow:auto;background:white;border:1px solid #d5dde7;border-radius:8px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #e7ebf0}thead th{background:#edf2f7;position:sticky;top:0}.model-group th{background:#e3edf6;border-top:2px solid #ccdbea}th button{background:transparent;border:none;font-weight:700;font-size:13px;padding:0}tr:hover td{background:#f3f7fc}td:nth-child(3){font-weight:750;color:#086f65}a{color:#075f9d}#count{color:#526373}</style></head><body>
+<h1>LLM Community Benchmarks</h1><p>Each model has its own group. Runs are ordered by median decode speed from highest to lowest, with GPU name breaking ties. Click a column to sort the runs within each group. Choose the same model and workload for comparable speed. No hardware tiers or forced runtimes. Prefill is an estimate including request overhead; peak decode is the fastest complete repetition, not an instantaneous burst. Memory: ded. = dedicated, unif. = unified, (?) = unreported.</p>
+<div class="filters">'''+filters+'''<label>Search<input id="search" type="search" placeholder="Any text"></label><button id="reset">Reset filters</button></div><p id="count"></p><div class="wrap"><table id="board"><thead><tr>'''+head+'''</tr></thead>'''+body+'''</table></div><p>'''+str(historical)+''' historical results archived and excluded (v1.0 counted stream chunks, not tokens). Missing metadata is marked no-data. Result links open original JSON; raw evidence is alongside it.</p>
+<script>
+(() => {
+    const table = document.querySelector('#board');
+    const groups = [...table.tBodies].map(body => ({body, rows: [...body.rows].slice(1)}));
+    const rows = groups.flatMap(group => group.rows);
+    const selects = [...document.querySelectorAll('[data-filter]')];
+    const search = document.querySelector('#search');
+    const text = (row, column) => row.cells[column].textContent;
+    for (const select of selects) {
+        const values = new Set(rows.map(row => text(row, +select.dataset.filter)));
+        for (const value of [...values].sort()) {
+            if (!value) continue;
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = value;
+            select.append(option);
+        }
+    }
+
+    function filter() {
+        const query = search.value.toLowerCase();
+        let visible = 0;
+        for (const group of groups) {
+            let groupVisible = 0;
+            for (const row of group.rows) {
+                const matchesFilters = selects.every(select =>
+                    !select.value || text(row, +select.dataset.filter) === select.value);
+                row.hidden = !matchesFilters || !row.textContent.toLowerCase().includes(query);
+                if (!row.hidden) groupVisible++;
+            }
+            group.body.hidden = groupVisible === 0;
+            visible += groupVisible;
+        }
+        document.querySelector('#count').textContent = visible + ' of ' + rows.length + ' results';
+    }
+
+    let activeColumn = null;
+    let descending = false;
+    let modelsDescending = false;
+    const missingNumber = value => value === '' || !Number.isFinite(Number(value));
+    for (const button of document.querySelectorAll('[data-col]')) {
+        button.onclick = () => {
+            const column = +button.dataset.col;
+            if (column === 0) {
+                modelsDescending = !modelsDescending;
+                const ordered = modelsDescending ? [...groups].reverse() : groups;
+                table.append(...ordered.map(group => group.body));
+                return;
+            }
+            const numeric = button.dataset.numeric === '1';
+            descending = column === activeColumn ? !descending : numeric;
+            activeColumn = column;
+            const direction = descending ? -1 : 1;
+            const compare = (a, b) => {
+                const x = text(a, column);
+                const y = text(b, column);
+                if (!numeric) return direction * x.localeCompare(y);
+                const missingX = missingNumber(x);
+                const missingY = missingNumber(y);
+                if (missingX || missingY) return Number(missingX) - Number(missingY);
+                return direction * (Number(x) - Number(y));
+            };
+            for (const group of groups) {
+                group.body.append(...[...group.rows].sort(compare));
+            }
+        };
+    }
+    selects.forEach(select => select.onchange = filter);
+    search.oninput = filter;
+    document.querySelector('#reset').onclick = () => {
+        selects.forEach(select => select.value = '');
+        search.value = '';
+        activeColumn = null;
+        modelsDescending = false;
+        for (const group of groups) group.body.append(...group.rows);
+        table.append(...groups.map(group => group.body));
+        filter();
+    };
+    filter();
+})();
+</script></body></html>\n'''
 
 
 README_BEGIN = "<!-- leaderboard:begin -->"
